@@ -7,7 +7,7 @@ vars:
   AGENT_B_NAME: mock-agent-b
   AGENT_NAMES: '{{.AGENT_NAME}} {{.AGENT_B_NAME}}'
   GATEWAY_API_VERSION: v1.6.2
-  OPERATOR_VERSION: v0.27.0
+  OPERATOR_VERSION: v0.38.0
 
 tasks:
   default:
