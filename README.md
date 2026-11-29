@@ -636,8 +636,13 @@ metrics. The `a2a_*` series carry only their own labels, listed below.
 tool metrics add `gen_ai_tool_type` and `gen_ai_tool_name` - token usage adds `gen_ai_token_type` -
 `error_type` (HTTP status string) is present only on errors. `gen_ai_operation_name` is set on the
 token usage and request duration metrics, but not on `inference_gateway_tool_calls_total` or
-`inference_gateway_guardrails_total`. Gateway-recorded series use `team="unknown"` - pushed series
-take the client-supplied `team` attribute.
+`inference_gateway_guardrails_total`. Gateway-recorded series take `team` from the caller's verified
+bearer token: `TELEMETRY_TEAM_FROM_CLAIM` names the claim to read, so one gateway serves many teams and
+each request is labelled with its own. With `TELEMETRY_TEAM_FROM_CLAIM=team` and an identity provider
+that puts `"team": "platform"` into Alice's token and `"team": "data"` into Bob's, their requests land
+under `team="platform"` and `team="data"`. It requires `AUTH_ENABLED` - when it is unset, auth is off,
+or the token lacks the claim or carries a non-string one such as a `groups` array, the request records
+`team="unknown"`. Pushed series take the client-supplied `team` attribute.
 
 `inference_gateway_cost_usd_total` prices each `/v1/chat/completions` response's token usage at the
 model's per-token rates from the bundled models.dev table (`providers/modelsdev/models.json`). Cached
@@ -659,6 +664,9 @@ sum(increase(gen_ai_client_token_usage_sum{gen_ai_provider_name="openai", gen_ai
 
 # Estimated spend per model in the last 24 hours (USD)
 sum(increase(inference_gateway_cost_usd_total[24h])) by (gen_ai_request_model)
+
+# Estimated spend per team in the last 24 hours (USD) - needs TELEMETRY_TEAM_FROM_CLAIM
+sum(increase(inference_gateway_cost_usd_total[24h])) by (team)
 
 # 95th percentile request latency by provider (seconds)
 histogram_quantile(0.95, sum(rate(gen_ai_server_request_duration_seconds_bucket{gen_ai_provider_name=~"openai|anthropic"}[5m])) by (gen_ai_provider_name, le))

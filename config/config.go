@@ -53,6 +53,7 @@ type TelemetryConfig struct {
 	MetricsPort         string `env:"METRICS_PORT, default=9464" description:"Port for telemetry metrics server"`
 	TracingEnabled      bool   `env:"TRACING_ENABLED, default=false" description:"Enable OpenTelemetry tracing spans (requires TELEMETRY_ENABLED)"`
 	TracingOtlpEndpoint string `env:"TRACING_OTLP_ENDPOINT, default=http://localhost:4318" description:"OTLP HTTP endpoint for trace export"`
+	TeamFromClaim       string `env:"TEAM_FROM_CLAIM" description:"Name of the claim in the verified bearer token whose string value becomes the team label of gateway-recorded metrics, so one gateway serves many teams and each request is labelled with its own. Point it at a claim your identity provider puts in every token, e.g. team, department, or azp for the calling client. Requires AUTH_ENABLED. Unset, or a token without that claim, records team=unknown"`
 }
 
 // MCP configuration

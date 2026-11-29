@@ -131,6 +131,9 @@ func (a *OIDCAuthenticatorImpl) Middleware() func(http.Handler) http.Handler {
 
 			ctx := context.WithValue(r.Context(), types.AuthTokenContextKey, token)
 			ctx = context.WithValue(ctx, types.ClaimsContextKey, claims)
+			if sink, ok := r.Context().Value(claimsSinkKey{}).(*claimsSink); ok {
+				sink.claims = claims
+			}
 
 			next.ServeHTTP(w, r.WithContext(ctx))
 		})

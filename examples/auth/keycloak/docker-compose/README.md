@@ -140,6 +140,29 @@ curl -s http://localhost:8080/v1/chat/completions \
   -d '{"model": "deepseek/deepseek-v4-flash", "messages": [{"role": "user", "content": "Hello!"}]}'
 ```
 
+## Attributing metrics to a team
+
+The demo client's tokens carry a hardcoded `team` claim (`"team": "platform"`,
+added by a second protocol mapper in `keycloak/realm-export.json`), and the
+gateway runs with `TELEMETRY_ENABLED=true` and `TELEMETRY_TEAM_FROM_CLAIM=team`,
+so every metric it records for a request carries `team="platform"`. Send a chat
+request with the token - without a provider key it is rejected with `400`, which
+is still metered - then read the gateway's metrics:
+
+```bash
+curl -s http://localhost:8080/v1/chat/completions \
+  -H "Authorization: Bearer ${TOKEN}" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "deepseek/deepseek-v4-flash", "messages": [{"role": "user", "content": "Hello!"}]}'
+
+curl -s http://localhost:9464/metrics | grep 'team="platform"'
+```
+
+One gateway serves many teams: each request is labelled from its own token, so a
+second client with a different `claim.value`, or a user attribute mapped into the
+same claim, shows up as its own `team` series. Pointing `TELEMETRY_TEAM_FROM_CLAIM`
+at a high-cardinality claim such as `sub` creates one series per caller.
+
 ## Troubleshooting
 
 The shape of an error tells you which layer rejected the request:
@@ -171,6 +194,10 @@ The shape of an error tells you which layer rejected the request:
   gateway checks against `AUTH_OIDC_AUDIENCE` (defaulting to
   `AUTH_OIDC_CLIENT_ID`). The mapper is limited to access tokens, so an ID token
   is not accepted as an API credential.
+- The realm also adds a **hardcoded claim mapper** that puts `"team": "platform"`
+  into access tokens, and the gateway's `TELEMETRY_TEAM_FROM_CLAIM=team` turns
+  that claim into the `team` label of its metrics - see
+  [Attributing metrics to a team](#attributing-metrics-to-a-team).
 - `KC_HOSTNAME` pins Keycloak's public URL to `http://keycloak:8080`, so tokens
   always carry the same issuer the gateway discovered on the compose network,
   even when you request them from the host on port `8081`.
