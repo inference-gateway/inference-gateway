@@ -24,6 +24,10 @@ spec:
     metrics:
       enabled: true
       port: 9464
+    # Read the team label of the gateway's metrics from the token's team claim
+    # (TELEMETRY_TEAM_FROM_CLAIM) - the realm import adds "team": "platform"
+    # to the demo client's access tokens.
+    teamFromClaim: team
   server:
     host: '0.0.0.0'
     timeouts:

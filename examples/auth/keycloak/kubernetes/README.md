@@ -81,6 +81,23 @@ This example demonstrates Keycloak (OIDC) authentication with the Inference Gate
 
    Without a valid token the gateway responds `401 Unauthorized` with a `WWW-Authenticate: Bearer` challenge.
 
+6. See the team label on the gateway's metrics. The realm import adds a hardcoded `team` claim
+   (`"team": "platform"`) to the demo client's tokens and `gateway.yaml` sets
+   `spec.telemetry.teamFromClaim: team`, so every metric the gateway records for a request carries
+   `team="platform"`. Send a chat request with the token - without a provider key it is rejected with
+   `400`, which is still metered - then read the metrics port on the gateway's Service:
+
+   ```bash
+   curl -k --resolve api.inference-gateway.local:8443:127.0.0.1 \
+     -H "Authorization: Bearer ${TOKEN}" \
+     -H "Content-Type: application/json" \
+     -d '{"model": "openai/gpt-4o", "messages": [{"role": "user", "content": "Hello!"}]}' \
+     https://api.inference-gateway.local:8443/v1/chat/completions
+
+   kubectl -n inference-gateway port-forward svc/inference-gateway 9464:9464 &
+   curl -s http://localhost:9464/metrics | grep 'team="platform"'
+   ```
+
 ## Configuration
 
 - **Keycloak**: edit the YAMLs in `keycloak/` (instance, realm import, DB secret) and the issuer in cert
@@ -90,6 +107,9 @@ This example demonstrates Keycloak (OIDC) authentication with the Inference Gate
   audience mapper adds to access tokens. For other `aud` values (for example an API identifier) set
   `spec.auth.oidc.audiences`, which the operator renders to `AUTH_OIDC_AUDIENCE` - see the Entra ID, GCP and
   Cognito examples next door.
+- **Team label**: `spec.telemetry.teamFromClaim` in `gateway.yaml` names the token claim whose value
+  becomes the `team` label of the gateway's own metrics (rendered to `TELEMETRY_TEAM_FROM_CLAIM`). It
+  needs operator v0.38.0 or later and `spec.auth.enabled`.
 
 ## Cleanup
 
