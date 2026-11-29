@@ -6,7 +6,7 @@ vars:
   ENVOY_GATEWAY_VERSION: v1.9.1
   # v0.26.0+ maps failMode deny/allow onto GUARDRAILS_FAIL_MODE closed/open;
   # older releases pass deny through and the gateway fails open on it.
-  OPERATOR_VERSION: v0.27.0
+  OPERATOR_VERSION: v0.38.0
 
 tasks:
   deploy-infrastructure:
