@@ -621,6 +621,7 @@ metrics. The `a2a_*` series carry only their own labels, listed below.
 | Metric                                                | Type      | Description                                                              |
 | ----------------------------------------------------- | --------- | ------------------------------------------------------------------------ |
 | `gen_ai_client_token_usage`                           | Histogram | Token usage - `gen_ai_token_type` is `input` or `output`                 |
+| `inference_gateway_cost_usd_total`                    | Counter   | Estimated cost in USD - `gen_ai_token_type` is `input` or `output`       |
 | `gen_ai_server_request_duration_seconds`              | Histogram | End-to-end request duration in seconds - `error_type` set only on errors |
 | `gen_ai_execute_tool_duration_seconds`                | Histogram | Tool execution duration in seconds (fed via the push endpoint)           |
 | `gen_ai_client_operation_duration_seconds`            | Histogram | Client-side operation duration (push-only)                               |
@@ -638,6 +639,12 @@ token usage and request duration metrics, but not on `inference_gateway_tool_cal
 `inference_gateway_guardrails_total`. Gateway-recorded series use `team="unknown"` - pushed series
 take the client-supplied `team` attribute.
 
+`inference_gateway_cost_usd_total` prices each `/v1/chat/completions` response's token usage at the
+model's per-token rates from the bundled models.dev table (`providers/modelsdev/models.json`). Cached
+prompt tokens are priced at the cache-read rate when one is published. Models without a USD per-token
+price - unknown or local models, and subscription-gated models - record no cost, and the estimate
+can drift from the provider's invoice when list prices change between table syncs.
+
 `inference_gateway_guardrails_total` carries `guardrail_phase`, `guardrail_action`, `guardrail_path`,
 `source` and `team`, plus `gen_ai_request_model` when the model is known - it has no
 `gen_ai_provider_name` label.
@@ -649,6 +656,9 @@ Tool calls executed by the MCP agent loop and by `POST /mcp` are counted with em
 ```promql
 # Input tokens used by OpenAI models in the last hour
 sum(increase(gen_ai_client_token_usage_sum{gen_ai_provider_name="openai", gen_ai_token_type="input"}[1h])) by (gen_ai_request_model)
+
+# Estimated spend per model in the last 24 hours (USD)
+sum(increase(inference_gateway_cost_usd_total[24h])) by (gen_ai_request_model)
 
 # 95th percentile request latency by provider (seconds)
 histogram_quantile(0.95, sum(rate(gen_ai_server_request_duration_seconds_bucket{gen_ai_provider_name=~"openai|anthropic"}[5m])) by (gen_ai_provider_name, le))

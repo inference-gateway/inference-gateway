@@ -53,6 +53,11 @@ type OpenTelemetry interface {
 	Init(config config.Config, logger logger.Logger) error
 
 	RecordTokenUsage(ctx context.Context, source, team, provider, model string, inputTokens, outputTokens int64)
+
+	// RecordCost adds the estimated USD cost of one request, split into its
+	// input and output token cost, to inference_gateway_cost_usd_total.
+	RecordCost(ctx context.Context, source, team, provider, model string, inputCost, outputCost float64)
+
 	RecordRequestDuration(ctx context.Context, source, team, provider, model, errorType string, seconds float64)
 	RecordToolCall(ctx context.Context, source, team, provider, model, toolType, toolName string)
 	RecordGuardrail(ctx context.Context, source, phase, action, path, model string)
@@ -78,6 +83,7 @@ type OpenTelemetryImpl struct {
 	meter          metric.Meter
 
 	tokenUsageHistogram     metric.Int64Histogram
+	costCounter             metric.Float64Counter
 	serverRequestDuration   metric.Float64Histogram
 	clientOperationDuration metric.Float64Histogram
 	clientTimeToFirstChunk  metric.Float64Histogram
@@ -198,7 +204,7 @@ func metricViews() []sdkmetric.View {
 func (o *OpenTelemetryImpl) initInstruments(provider *sdkmetric.MeterProvider) error {
 	o.meter = provider.Meter(config.APPLICATION_NAME)
 
-	var errs [10]error
+	var errs [11]error
 
 	o.tokenUsageHistogram, errs[0] = o.meter.Int64Histogram("gen_ai.client.token.usage",
 		metric.WithDescription("Number of input and output tokens used per operation"),
@@ -240,6 +246,10 @@ func (o *OpenTelemetryImpl) initInstruments(provider *sdkmetric.MeterProvider) e
 		metric.WithDescription("Duration of A2A calls relayed to agents"),
 		metric.WithUnit("s"))
 
+	o.costCounter, errs[10] = o.meter.Float64Counter("inference_gateway.cost.usd",
+		metric.WithDescription("Estimated cost of input and output tokens in US dollars, priced from the models.dev table"),
+		metric.WithUnit("{USD}"))
+
 	for _, err := range errs {
 		if err != nil {
 			if o.logger != nil {
@@ -264,6 +274,21 @@ func (o *OpenTelemetryImpl) RecordTokenUsage(ctx context.Context, source, team, 
 	o.tokenUsageHistogram.Record(ctx, inputTokens,
 		metric.WithAttributes(append(base, semconv.GenAITokenTypeInput)...))
 	o.tokenUsageHistogram.Record(ctx, outputTokens,
+		metric.WithAttributes(append(base, semconv.GenAITokenTypeOutput)...))
+}
+
+func (o *OpenTelemetryImpl) RecordCost(ctx context.Context, source, team, provider, model string, inputCost, outputCost float64) {
+	base := []attribute.KeyValue{
+		sourceKey.String(source),
+		teamKey.String(cmp.Or(team, TeamUnknown)),
+		semconv.GenAIOperationNameChat,
+		semconv.GenAIProviderNameKey.String(provider),
+		semconv.GenAIRequestModel(model),
+	}
+
+	o.costCounter.Add(ctx, inputCost,
+		metric.WithAttributes(append(base, semconv.GenAITokenTypeInput)...))
+	o.costCounter.Add(ctx, outputCost,
 		metric.WithAttributes(append(base, semconv.GenAITokenTypeOutput)...))
 }
 
