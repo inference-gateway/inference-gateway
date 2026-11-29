@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.69.0](https://github.com/inference-gateway/inference-gateway/compare/v0.68.1...v0.69.0) (2026-11-29)
+
+### ⚠ BREAKING CHANGES
+
+* **examples:** between the two releases.
+
+### ✨ Features
+
+* **telemetry:** estimate request cost from models.dev pricing ([#951](https://github.com/inference-gateway/inference-gateway/issues/951)) ([6d371de](https://github.com/inference-gateway/inference-gateway/commit/6d371de58d754f06faab1f5bde508a86dfd23d4a))
+* **telemetry:** label gateway-recorded metrics with a team from a token claim ([#953](https://github.com/inference-gateway/inference-gateway/issues/953)) ([3197cff](https://github.com/inference-gateway/inference-gateway/commit/3197cffff874356dedcf8c762d97a28492005fa8)), closes [#952](https://github.com/inference-gateway/inference-gateway/issues/952)
+
+### 🔧 Miscellaneous
+
+* **examples:** pin the kubernetes examples to operator v0.38.0 ([#955](https://github.com/inference-gateway/inference-gateway/issues/955)) ([0698f82](https://github.com/inference-gateway/inference-gateway/commit/0698f82e0e077f9c8c6443a1900cd62dcc63b68b)), closes [#954](https://github.com/inference-gateway/inference-gateway/issues/954), references [#953](https://github.com/inference-gateway/inference-gateway/issues/953)
+
 ## [0.68.1](https://github.com/inference-gateway/inference-gateway/compare/v0.68.0...v0.68.1) (2026-11-23)
 
 ### ♻️ Improvements
