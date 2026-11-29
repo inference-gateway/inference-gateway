@@ -2,7 +2,7 @@
 services:
   # Identity provider. Started in dev mode with the demo realm imported from
   # ./keycloak/realm-export.json (realm, confidential client with a service
-  # account, and an access-token audience mapper). KC_HOSTNAME pins the public base URL to http://keycloak:8080
+  # account, an access-token audience mapper and a hardcoded team claim). KC_HOSTNAME pins the public base URL to http://keycloak:8080
   # so every issued token carries the same issuer the gateway discovers on the
   # compose network - even when you request the token from the host on port 8081.
   keycloak:
@@ -56,8 +56,13 @@ services:
       # protected resource metadata walkthrough in the README works as shipped.
       MCP_ENABLED: 'true'
       MCP_EXPOSE: 'true'
+      # Metrics on :9464, with the team label read from the token's team claim
+      # (see "Attributing metrics to a team" in the README).
+      TELEMETRY_ENABLED: 'true'
+      TELEMETRY_TEAM_FROM_CLAIM: team
     ports:
       - '8080:8080'
+      - '9464:9464'
     depends_on:
       keycloak-ready:
         condition: service_completed_successfully

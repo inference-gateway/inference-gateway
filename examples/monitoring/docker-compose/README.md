@@ -187,6 +187,7 @@ The gateway exposes metrics following the [OpenTelemetry GenAI semantic conventi
 ### Metric Set
 
 - `gen_ai_client_token_usage` (histogram, no unit suffix) - token usage - `gen_ai_token_type` is `input` or `output`
+- `inference_gateway_cost_usd_total` (counter) - estimated cost in USD from the models.dev price table - `gen_ai_token_type` is `input` or `output`
 - `gen_ai_server_request_duration_seconds` (histogram) - end-to-end request duration in seconds - `error_type` (HTTP status string) is set only on errors
 - `gen_ai_execute_tool_duration_seconds` (histogram) - tool execution duration in seconds (fed via the push endpoint)
 - `gen_ai_client_operation_duration_seconds`, `gen_ai_client_operation_time_to_first_chunk_seconds`,
@@ -202,6 +203,10 @@ The gateway exposes metrics following the [OpenTelemetry GenAI semantic conventi
 - `gen_ai_token_type` - `input` or `output` (token usage only)
 - `error_type` - HTTP status string, present only on errors
 - `source` - `gateway` for gateway-observed traffic, or a client-supplied value (e.g. `claude-code-subscription`) for pushed metrics
+- `team` - for gateway-observed traffic, the token claim named by `TELEMETRY_TEAM_FROM_CLAIM`
+  (always `unknown` in this example, which runs without auth - the
+  [Keycloak example](../../auth/keycloak/docker-compose/README.md) shows it populated), or a
+  client-supplied value for pushed metrics
 
 ### Migration from old `llm_*` metrics
 
