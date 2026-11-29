@@ -26,17 +26,22 @@ import (
 )
 
 type TelemetryMiddleware struct {
-	cfg       config.Config
-	telemetry otel.OpenTelemetry
-	logger    logger.Logger
+	cfg           config.Config
+	telemetry     otel.OpenTelemetry
+	logger        logger.Logger
+	teamFromClaim string
 }
 
 func NewTelemetryMiddleware(cfg config.Config, telemetry otel.OpenTelemetry, logger logger.Logger) *TelemetryMiddleware {
-	return &TelemetryMiddleware{
+	t := &TelemetryMiddleware{
 		cfg:       cfg,
 		telemetry: telemetry,
 		logger:    logger,
 	}
+	if cfg.Telemetry != nil {
+		t.teamFromClaim = cfg.Telemetry.TeamFromClaim
+	}
+	return t
 }
 
 const (
@@ -162,7 +167,7 @@ func (t *TelemetryMiddleware) Middleware() func(http.Handler) http.Handler {
 				span.SetAttributes(semconv.ErrorTypeKey.String(errorType))
 			}
 
-			team := teamFromClaims(sink.claims, t.cfg.Telemetry.TeamFromClaim)
+			team := teamFromClaims(sink.claims, t.teamFromClaim)
 			t.telemetry.RecordRequestDuration(r.Context(), otel.SourceGateway, team, provider, model, errorType, duration)
 
 			respData := t.parseResponseData(rw.body.Bytes(), requestBody.Stream != nil && *requestBody.Stream, provider, model)
