@@ -65,6 +65,13 @@ type responseData struct {
 	ToolCalls          []types.ChatCompletionMessageToolCall
 }
 
+// claimsSink is where the OIDC middleware, which runs inside this one, hands
+// back the verified claims. The telemetry middleware records after the chain
+// returns, and its own request context never sees the one auth derives.
+type claimsSink struct{ claims map[string]any }
+
+type claimsSinkKey struct{}
+
 // Write captures the response body
 func (w *responseBodyWriter) Write(b []byte) (int, error) {
 	if w.statusCode == 0 {
@@ -126,7 +133,8 @@ func (t *TelemetryMiddleware) Middleware() func(http.Handler) http.Handler {
 				body:           &bytes.Buffer{},
 			}
 
-			next.ServeHTTP(rw, r)
+			sink := &claimsSink{}
+			next.ServeHTTP(rw, r.WithContext(context.WithValue(r.Context(), claimsSinkKey{}, sink)))
 
 			if provider == "unknown" {
 				t.logger.Warn("unknown provider detected",
@@ -154,7 +162,7 @@ func (t *TelemetryMiddleware) Middleware() func(http.Handler) http.Handler {
 				span.SetAttributes(semconv.ErrorTypeKey.String(errorType))
 			}
 
-			team := otel.TeamUnknown
+			team := teamFromClaims(sink.claims, t.cfg.Telemetry.TeamFromClaim)
 			t.telemetry.RecordRequestDuration(r.Context(), otel.SourceGateway, team, provider, model, errorType, duration)
 
 			respData := t.parseResponseData(rw.body.Bytes(), requestBody.Stream != nil && *requestBody.Stream, provider, model)
@@ -316,4 +324,11 @@ func classifyToolType(toolName string) string {
 	}
 
 	return toolTypeStandard
+}
+
+// teamFromClaims is the team label: the configured claim's string value, or
+// TeamUnknown when auth is off, the claim is absent or it is not a string.
+func teamFromClaims(claims map[string]any, claim string) string {
+	team, _ := claims[claim].(string)
+	return cmp.Or(team, otel.TeamUnknown)
 }
