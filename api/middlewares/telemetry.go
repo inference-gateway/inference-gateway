@@ -19,6 +19,7 @@ import (
 	mcp "github.com/inference-gateway/inference-gateway/internal/mcp"
 	logger "github.com/inference-gateway/inference-gateway/internal/platform/logger"
 	otel "github.com/inference-gateway/inference-gateway/internal/platform/otel"
+	modelsdev "github.com/inference-gateway/inference-gateway/providers/modelsdev"
 	registry "github.com/inference-gateway/inference-gateway/providers/registry"
 	routing "github.com/inference-gateway/inference-gateway/providers/routing"
 	types "github.com/inference-gateway/inference-gateway/providers/types"
@@ -57,10 +58,11 @@ type responseBodyWriter struct {
 
 // responseData holds all information extracted from a single response parse
 type responseData struct {
-	PromptTokens     int64
-	CompletionTokens int64
-	TotalTokens      int64
-	ToolCalls        []types.ChatCompletionMessageToolCall
+	PromptTokens       int64
+	CachedPromptTokens int64
+	CompletionTokens   int64
+	TotalTokens        int64
+	ToolCalls          []types.ChatCompletionMessageToolCall
 }
 
 // Write captures the response body
@@ -111,9 +113,11 @@ func (t *TelemetryMiddleware) Middleware() func(http.Handler) http.Handler {
 			model := requestBody.Model
 
 			provider := "unknown"
-			if detected, _, ok := routing.ResolveProvider(r.URL.Query().Get("provider"), model); ok {
+			upstreamModel := model
+			if detected, stripped, ok := routing.ResolveProvider(r.URL.Query().Get("provider"), model); ok {
 				if _, exists := registry.Registry[detected]; exists {
 					provider = string(detected)
+					upstreamModel = stripped
 				}
 			}
 
@@ -181,6 +185,7 @@ func (t *TelemetryMiddleware) Middleware() func(http.Handler) http.Handler {
 				completionTokens,
 			)
 
+			t.recordCost(r.Context(), team, provider, model, upstreamModel, respData)
 			t.recordToolCallMetrics(r.Context(), team, provider, model, &requestBody, respData)
 		})
 	}
@@ -258,8 +263,30 @@ func (d *responseData) setUsage(usage *types.CompletionUsage) {
 		return
 	}
 	d.PromptTokens = usage.PromptTokens
+	if usage.PromptTokensDetails != nil && usage.PromptTokensDetails.CachedTokens != nil {
+		d.CachedPromptTokens = *usage.PromptTokensDetails.CachedTokens
+	}
 	d.CompletionTokens = usage.CompletionTokens
 	d.TotalTokens = usage.TotalTokens
+}
+
+// recordCost prices the response's token usage from the models.dev table and
+// records it. Responses without usage and models without a USD per-token
+// price record nothing, so the metric never carries a guessed cost.
+func (t *TelemetryMiddleware) recordCost(ctx context.Context, team, provider, model, upstreamModel string, respData *responseData) {
+	if respData.PromptTokens == 0 && respData.CompletionTokens == 0 {
+		return
+	}
+	pricing := modelsdev.ForProvider(types.Provider(provider)).Lookup(upstreamModel).Pricing
+	cost, ok := modelsdev.EstimateCost(pricing, modelsdev.TokenUsage{
+		Input:       respData.PromptTokens,
+		CachedInput: respData.CachedPromptTokens,
+		Output:      respData.CompletionTokens,
+	})
+	if !ok {
+		return
+	}
+	t.telemetry.RecordCost(ctx, otel.SourceGateway, team, provider, model, cost.Input, cost.Output)
 }
 
 // recordToolCallMetrics analyzes the request and response to record comprehensive tool call metrics

@@ -84,6 +84,18 @@ func (mr *MockOpenTelemetryMockRecorder) RecordA2ARequest(ctx, alias, method, st
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecordA2ARequest", reflect.TypeOf((*MockOpenTelemetry)(nil).RecordA2ARequest), ctx, alias, method, status, seconds)
 }
 
+// RecordCost mocks base method.
+func (m *MockOpenTelemetry) RecordCost(ctx context.Context, source, team, provider, model string, inputCost, outputCost float64) {
+	m.ctrl.T.Helper()
+	m.ctrl.Call(m, "RecordCost", ctx, source, team, provider, model, inputCost, outputCost)
+}
+
+// RecordCost indicates an expected call of RecordCost.
+func (mr *MockOpenTelemetryMockRecorder) RecordCost(ctx, source, team, provider, model, inputCost, outputCost any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecordCost", reflect.TypeOf((*MockOpenTelemetry)(nil).RecordCost), ctx, source, team, provider, model, inputCost, outputCost)
+}
+
 // RecordGuardrail mocks base method.
 func (m *MockOpenTelemetry) RecordGuardrail(ctx context.Context, source, phase, action, path, model string) {
 	m.ctrl.T.Helper()
