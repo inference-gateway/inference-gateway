@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"slices"
@@ -121,96 +122,86 @@ func (router *RouterImpl) ListModelsHandler(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	providerID := types.Provider(r.URL.Query().Get("provider"))
-	if providerID != "" {
-		provider, msg, err := router.buildProvider(providerID)
-		if err != nil {
-			middlewares.WriteJSON(w, http.StatusBadRequest, ErrorResponse{Error: msg})
-			return
+	ctx, cancel := context.WithTimeout(r.Context(), router.cfg.Server.ReadTimeout)
+	defer cancel()
+
+	response, status, msg := router.listModels(ctx, types.Provider(r.URL.Query().Get("provider")))
+	if status != http.StatusOK {
+		middlewares.WriteJSON(w, status, ErrorResponse{Error: msg})
+		return
+	}
+
+	response.Data = routing.FilterModels(response.Data, router.cfg.AllowedModels, router.cfg.DisallowedModels, includesDeprecated(includeKeys))
+
+	if slices.Contains(includeKeys, string(types.ListModelsParamsIncludeContextWindow)) {
+		router.resolveContextWindows(ctx, response.Data)
+	}
+
+	router.renderModelsResponse(w, response, includeKeys)
+}
+
+// listModels lists the models of the given provider, or of every configured
+// provider when providerID is empty.
+func (router *RouterImpl) listModels(ctx context.Context, providerID types.Provider) (types.ListModelsResponse, int, string) {
+	if providerID == "" {
+		return router.listAllModels(ctx), http.StatusOK, ""
+	}
+	return router.listProviderModels(ctx, providerID)
+}
+
+// listProviderModels lists the models of a single provider. On failure it returns
+// the HTTP status and client-facing message to render, http.StatusOK otherwise.
+func (router *RouterImpl) listProviderModels(ctx context.Context, providerID types.Provider) (types.ListModelsResponse, int, string) {
+	provider, msg, err := router.buildProvider(providerID)
+	if err != nil {
+		return types.ListModelsResponse{}, http.StatusBadRequest, msg
+	}
+
+	response, err := provider.ListModels(ctx)
+	if err != nil {
+		if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+			router.logger.Error("request timed out", err, "provider", provider.GetName())
+			return types.ListModelsResponse{}, http.StatusGatewayTimeout, "Request timed out"
 		}
+		router.logger.Error("failed to list models", err, "provider", provider.GetName())
+		return types.ListModelsResponse{}, http.StatusBadGateway, "Failed to list models"
+	}
+	return response, http.StatusOK, ""
+}
 
-		ctx, cancel := context.WithTimeout(r.Context(), router.cfg.Server.ReadTimeout)
-		defer cancel()
+// listAllModels fans out to every configured provider and merges their models.
+// A provider that fails is logged and skipped so the others still get listed.
+func (router *RouterImpl) listAllModels(ctx context.Context) types.ListModelsResponse {
+	var wg sync.WaitGroup
+	ch := make(chan []types.Model, len(router.cfg.Providers))
 
-		response, err := provider.ListModels(ctx)
-		if err != nil {
-			if ctx.Err() == context.DeadlineExceeded {
-				router.logger.Error("request timed out", err, "provider", provider.GetName())
-				middlewares.WriteJSON(w, http.StatusGatewayTimeout, ErrorResponse{Error: "Request timed out"})
+	for id := range router.cfg.Providers {
+		wg.Go(func() {
+			provider, err := router.registry.BuildProvider(id, router.client)
+			if err != nil {
+				router.logger.Error("failed to create provider", err, "provider", id)
 				return
 			}
-			router.logger.Error("failed to list models", err, "provider", provider.GetName())
-			middlewares.WriteJSON(w, http.StatusBadGateway, ErrorResponse{Error: "Failed to list models"})
-			return
-		}
 
-		response.Data = routing.FilterModels(response.Data, router.cfg.AllowedModels, router.cfg.DisallowedModels, includesDeprecated(includeKeys))
-
-		if slices.Contains(includeKeys, string(types.ListModelsParamsIncludeContextWindow)) {
-			router.resolveContextWindows(ctx, response.Data)
-		}
-
-		router.renderModelsResponse(w, response, includeKeys)
-	} else {
-		var wg sync.WaitGroup
-		providersCfg := router.cfg.Providers
-
-		ch := make(chan types.ListModelsResponse, len(providersCfg))
-
-		ctx, cancel := context.WithTimeout(r.Context(), router.cfg.Server.ReadTimeout)
-		defer cancel()
-
-		for providerID := range providersCfg {
-			wg.Add(1)
-			go func(id types.Provider) {
-				defer wg.Done()
-
-				provider, err := router.registry.BuildProvider(id, router.client)
-				if err != nil {
-					router.logger.Error("failed to create provider", err, "provider", id)
+			response, err := provider.ListModels(ctx)
+			if err != nil {
+				if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+					router.logger.Error("request timed out", err, "provider", id)
 					return
 				}
-
-				response, err := provider.ListModels(ctx)
-				if err != nil {
-					if ctx.Err() == context.DeadlineExceeded {
-						router.logger.Error("request timed out", err, "provider", id)
-						return
-					}
-					router.logger.Error("failed to list models", err, "provider", id)
-					return
-				}
-
-				if response.Data == nil {
-					response.Data = make([]types.Model, 0)
-				}
-				ch <- response
-			}(providerID)
-		}
-
-		wg.Wait()
-		close(ch)
-
-		var allModels []types.Model
-		for response := range ch {
-			allModels = append(allModels, response.Data...)
-		}
-
-		if allModels == nil {
-			allModels = make([]types.Model, 0)
-		}
-
-		allModels = routing.FilterModels(allModels, router.cfg.AllowedModels, router.cfg.DisallowedModels, includesDeprecated(includeKeys))
-
-		if slices.Contains(includeKeys, string(types.ListModelsParamsIncludeContextWindow)) {
-			router.resolveContextWindows(ctx, allModels)
-		}
-
-		unifiedResponse := types.ListModelsResponse{
-			Object: "list",
-			Data:   allModels,
-		}
-
-		router.renderModelsResponse(w, unifiedResponse, includeKeys)
+				router.logger.Error("failed to list models", err, "provider", id)
+				return
+			}
+			ch <- response.Data
+		})
 	}
+
+	wg.Wait()
+	close(ch)
+
+	allModels := make([]types.Model, 0)
+	for models := range ch {
+		allModels = append(allModels, models...)
+	}
+	return types.ListModelsResponse{Object: "list", Data: allModels}
 }
