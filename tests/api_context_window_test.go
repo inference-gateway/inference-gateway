@@ -139,7 +139,7 @@ func TestListModelsHandler_ContextWindowResolution(t *testing.T) {
 
 	t.Run("include resolves runtime, provider, community, and null windows", func(t *testing.T) {
 		w := httptest.NewRecorder()
-		req, err := http.NewRequest("GET", "/v1/models?include=context_window", nil)
+		req, err := http.NewRequest("GET", "/v1/models?include=context_window,deprecated", nil)
 		require.NoError(t, err)
 		r.ServeHTTP(w, req)
 		require.Equal(t, http.StatusOK, w.Code)
