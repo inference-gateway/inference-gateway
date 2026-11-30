@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httputil"
+	"slices"
 
 	otelapi "go.opentelemetry.io/otel"
 	propagation "go.opentelemetry.io/otel/propagation"
@@ -17,6 +18,22 @@ import (
 	types "github.com/inference-gateway/inference-gateway/providers/types"
 )
 
+// proxyForwardedHeaders are the only inbound request headers the raw proxy sends
+// upstream. Cookies, forwarding and identity headers and provider-steering headers
+// stay inside the gateway. The provider credential and extra headers are added after.
+var proxyForwardedHeaders = []string{"Content-Type", "Accept", "Accept-Encoding", "Content-Length", "User-Agent"}
+
+// forwardableHeaders returns a copy of h holding only proxyForwardedHeaders.
+func forwardableHeaders(h http.Header) http.Header {
+	out := make(http.Header, len(proxyForwardedHeaders))
+	for _, name := range proxyForwardedHeaders {
+		if values := h.Values(name); len(values) > 0 {
+			out[name] = slices.Clone(values)
+		}
+	}
+	return out
+}
+
 func (router *RouterImpl) ProxyHandler(w http.ResponseWriter, r *http.Request) {
 	provider, msg, err := router.buildProvider(types.Provider(r.PathValue("provider")))
 	if err != nil {
@@ -24,6 +41,7 @@ func (router *RouterImpl) ProxyHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	r.Header = forwardableHeaders(r.Header)
 	if err := applyProviderAuth(r, provider); err != nil {
 		middlewares.WriteJSON(w, http.StatusUnprocessableEntity, ErrorResponse{Error: "Unsupported auth type"})
 		return
@@ -115,7 +133,6 @@ func handleProxyRequest(w http.ResponseWriter, r *http.Request, provider core.IP
 		pr.SetURL(fullURL)
 		pr.Out.URL.Path = fullURL.Path
 		pr.Out.URL.RawQuery = fullURL.RawQuery
-		pr.Out.Header = pr.In.Header.Clone()
 		pr.Out.Header.Set("Content-Type", contentTypeJSON)
 		pr.Out.Header.Set("Accept", contentTypeJSON)
 		otelapi.GetTextMapPropagator().Inject(pr.Out.Context(), propagation.HeaderCarrier(pr.Out.Header))
