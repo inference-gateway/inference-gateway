@@ -22,9 +22,7 @@ import (
 // the model prefix stripped. Providers without a native Images API receive a 400
 // (ImagesNotSupported).
 func (router *RouterImpl) ImagesHandler(w http.ResponseWriter, r *http.Request) {
-	if !router.cfg.ImagesEnabled {
-		router.logger.Error("images api not enabled", nil)
-		middlewares.WriteJSON(w, http.StatusNotFound, ErrorResponse{Error: "The Images API is not enabled. Set IMAGES_ENABLED=true to enable it."})
+	if !router.imagesEnabled(w) {
 		return
 	}
 
@@ -69,9 +67,7 @@ func (router *RouterImpl) ImagesEditsHandler(w http.ResponseWriter, r *http.Requ
 // provider, then re-encodes the parts through an io.Pipe so image and mask files
 // reach the upstream without a second in-memory copy.
 func (router *RouterImpl) handleImagesMultipart(w http.ResponseWriter, r *http.Request) {
-	if !router.cfg.ImagesEnabled {
-		router.logger.Error("images api not enabled", nil)
-		middlewares.WriteJSON(w, http.StatusNotFound, ErrorResponse{Error: "The Images API is not enabled. Set IMAGES_ENABLED=true to enable it."})
+	if !router.imagesEnabled(w) {
 		return
 	}
 
