@@ -3,11 +3,11 @@ package config
 import (
 	"context"
 	"fmt"
-	"log"
+	"log/slog"
 	"net/url"
+	"os"
 	"strconv"
 	"strings"
-	"time"
 
 	envconfig "github.com/sethvargo/go-envconfig"
 
@@ -27,7 +27,27 @@ const (
 	// on the gateway agent card and the RFC 9728 documents.
 	EnvA2AResourceURL = "A2A_RESOURCE_URL"
 	EnvMCPResourceURL = "MCP_RESOURCE_URL"
+
+	startupTimestampKey = "timestamp"
+	startupProviderKey  = "provider"
 )
+
+// StartupLogger writes JSON lines to stderr before the zap logger exists, which
+// needs a loaded Config. Keys and level casing match the production zap logger.
+var StartupLogger = slog.New(slog.NewJSONHandler(os.Stderr, &slog.HandlerOptions{ReplaceAttr: matchZapKeys}))
+
+func matchZapKeys(groups []string, attr slog.Attr) slog.Attr {
+	if len(groups) > 0 {
+		return attr
+	}
+	switch attr.Key {
+	case slog.TimeKey:
+		attr.Key = startupTimestampKey
+	case slog.LevelKey:
+		attr.Value = slog.StringValue(strings.ToLower(attr.Value.String()))
+	}
+	return attr
+}
 
 // Load configuration
 func (cfg *Config) Load(lookuper envconfig.Lookuper) (Config, error) {
@@ -45,9 +65,7 @@ func (cfg *Config) Load(lookuper envconfig.Lookuper) (Config, error) {
 				return Config{}, fmt.Errorf("parsing %s: %w", EnvImagesEnabledDeprecated, err)
 			}
 			cfg.ImagesEnabled = enabled
-			t := time.Now().UTC().Format(time.RFC3339)
-			log.SetFlags(0)
-			log.Printf("{\"level\":\"warn\",\"timestamp\":\"%s\",\"caller\":\"config/load.go\",\"msg\":\"%s is deprecated, use %s instead\"}", t, EnvImagesEnabledDeprecated, EnvImagesEnabled)
+			StartupLogger.Warn(EnvImagesEnabledDeprecated + " is deprecated, use " + EnvImagesEnabled + " instead")
 		}
 	}
 
@@ -81,9 +99,7 @@ func (cfg *Config) Load(lookuper envconfig.Lookuper) (Config, error) {
 
 			token, ok := lookuper.Lookup(strings.ToUpper(string(id)) + "_API_KEY")
 			if (!ok || token == "") && defaults.AuthType != constants.AuthTypeNone {
-				t := time.Now().UTC().Format(time.RFC3339)
-				log.SetFlags(0)
-				log.Printf("{\"level\":\"notice\",\"timestamp\":\"%s\",\"caller\":\"config/load.go\",\"msg\":\"provider is not configured\",\"provider\":\"%s\"}", t, string(id))
+				StartupLogger.Info("provider is not configured", startupProviderKey, string(id))
 			}
 			providerCfg.Token = token
 			cfg.Providers[id] = providerCfg

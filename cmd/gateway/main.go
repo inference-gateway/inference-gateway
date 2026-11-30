@@ -5,7 +5,6 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"log"
 	"net"
 	"net/http"
 	"os"
@@ -51,6 +50,7 @@ const (
 	shutdownGracePeriod       = 5 * time.Second
 	providerProbeStartDelay   = 2 * time.Second
 	providerProbeTimeout      = 10 * time.Second
+	startupErrorKey           = "error"
 )
 
 // applyMiddlewares wraps handler so that middlewares run in the order given:
@@ -103,17 +103,17 @@ func main() {
 		fmt.Println("  inference-gateway")
 		os.Exit(0)
 	}
-	var config config.Config
-	cfg, err := config.Load(envconfig.OsLookuper())
+	var emptyConfig config.Config
+	cfg, err := emptyConfig.Load(envconfig.OsLookuper())
 	if err != nil {
-		log.Printf("{\"error\": \"config load error: %v\"}", err)
+		config.StartupLogger.Error("config load error", startupErrorKey, err)
 		return
 	}
 
 	var appLogger logger.Logger
 	appLogger, err = logger.NewLogger(cfg.Environment)
 	if err != nil {
-		log.Printf("{\"error\": \"logger init error: %v\"}", err)
+		config.StartupLogger.Error("logger init error", startupErrorKey, err)
 		return
 	}
 
