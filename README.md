@@ -250,6 +250,13 @@ curl -X POST http://localhost:8080/v1/audio/speech \
   }' -o speech.wav
 ```
 
+> **Containers**: the published image runs as the distroless `nonroot` user
+> (uid/gid `65532`) with `HOME=/home/nonroot`. The local TTS and lip-sync
+> caches (`~/.infer`) need that `HOME` to be writable when `AUDIO_ENABLED` or
+> `VIDEOS_ENABLED` is on. With `readOnlyRootFilesystem`, mount a volume such as
+> an `emptyDir` at `/home/nonroot` (or point `HOME` at a writable path owned by
+> uid `65532`).
+
 ## Installation
 
 > **Recommended**: For production deployments, running the Inference Gateway as
