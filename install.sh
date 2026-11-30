@@ -116,8 +116,9 @@ verify_checksum() {
 main() {
     info "Installing Inference Gateway..."
 
-    local os=$(detect_os)
-    local arch=$(detect_arch)
+    local os arch
+    os=$(detect_os)
+    arch=$(detect_arch)
 
     info "Detected platform: ${os}/${arch}"
 
@@ -146,7 +147,8 @@ main() {
     info "Extracting binary..."
     tar -xzf "$archive_path" -C "$tmp_dir"
 
-    local binary_path=$(find "$tmp_dir" -name "inference-gateway" -type f | head -1)
+    local binary_path
+    binary_path=$(find "$tmp_dir" -name "inference-gateway" -type f | head -1)
 
     if [ -z "$binary_path" ]; then
         error "Binary not found in archive"
@@ -164,7 +166,8 @@ main() {
     fi
 
     if [ -f "${INSTALL_DIR}/inference-gateway" ]; then
-        local installed_version=$("${INSTALL_DIR}/inference-gateway" --version 2>/dev/null || echo "unknown")
+        local installed_version
+        installed_version=$("${INSTALL_DIR}/inference-gateway" --version 2>/dev/null || echo "unknown")
         info "✓ Successfully installed inference-gateway"
         info "Version: $installed_version"
         info "Location: ${INSTALL_DIR}/inference-gateway"
