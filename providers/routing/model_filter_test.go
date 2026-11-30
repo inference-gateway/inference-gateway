@@ -10,7 +10,7 @@ import (
 
 func TestFilterModels(t *testing.T) {
 	models := []types.Model{
-		{ID: "openai/gpt-4o"},
+		{ID: "openai/gpt-nonexistent"},
 		{ID: "groq/llama-3.3-70b"},
 		{ID: "ollama/phi3"},
 		{ID: "minimax/MiniMax-M2"},
@@ -25,12 +25,12 @@ func TestFilterModels(t *testing.T) {
 	}{
 		{
 			name:     "no filters hides deprecated models",
-			expected: []string{"openai/gpt-4o", "groq/llama-3.3-70b", "ollama/phi3"},
+			expected: []string{"openai/gpt-nonexistent", "groq/llama-3.3-70b", "ollama/phi3"},
 		},
 		{
 			name:           "show deprecated returns everything",
 			showDeprecated: true,
-			expected:       []string{"openai/gpt-4o", "groq/llama-3.3-70b", "ollama/phi3", "minimax/MiniMax-M2"},
+			expected:       []string{"openai/gpt-nonexistent", "groq/llama-3.3-70b", "ollama/phi3", "minimax/MiniMax-M2"},
 		},
 		{
 			name:     "allow list keeps a deprecated model",
@@ -41,22 +41,22 @@ func TestFilterModels(t *testing.T) {
 			name:           "disallow list still applies to shown deprecated models",
 			disallowed:     "MiniMax-M2",
 			showDeprecated: true,
-			expected:       []string{"openai/gpt-4o", "groq/llama-3.3-70b", "ollama/phi3"},
+			expected:       []string{"openai/gpt-nonexistent", "groq/llama-3.3-70b", "ollama/phi3"},
 		},
 		{
 			name:     "allow list by full id",
-			allowed:  "openai/gpt-4o",
-			expected: []string{"openai/gpt-4o"},
+			allowed:  "openai/gpt-nonexistent",
+			expected: []string{"openai/gpt-nonexistent"},
 		},
 		{
 			name:     "allow list by bare model name case-insensitive",
-			allowed:  "GPT-4o, phi3",
-			expected: []string{"openai/gpt-4o", "ollama/phi3"},
+			allowed:  "GPT-NONEXISTENT, phi3",
+			expected: []string{"openai/gpt-nonexistent", "ollama/phi3"},
 		},
 		{
 			name:       "disallow list removes matches",
 			disallowed: "phi3",
-			expected:   []string{"openai/gpt-4o", "groq/llama-3.3-70b"},
+			expected:   []string{"openai/gpt-nonexistent", "groq/llama-3.3-70b"},
 		},
 		{
 			name:       "allow list wins over disallow list",
@@ -68,7 +68,7 @@ func TestFilterModels(t *testing.T) {
 			name:           "whitespace-only allow list passes everything",
 			allowed:        " , ",
 			showDeprecated: true,
-			expected:       []string{"openai/gpt-4o", "groq/llama-3.3-70b", "ollama/phi3", "minimax/MiniMax-M2"},
+			expected:       []string{"openai/gpt-nonexistent", "groq/llama-3.3-70b", "ollama/phi3", "minimax/MiniMax-M2"},
 		},
 	}
 

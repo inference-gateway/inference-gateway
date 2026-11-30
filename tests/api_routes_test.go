@@ -184,7 +184,7 @@ func TestListModelsHandler_AllowedModelsFiltering(t *testing.T) {
 
 			t.Run("SingleProvider", func(t *testing.T) {
 				w := httptest.NewRecorder()
-				req, err := http.NewRequest("GET", "/v1/models?provider=openai", nil)
+				req, err := http.NewRequest("GET", "/v1/models?provider=openai&include=deprecated", nil)
 				require.NoError(t, err)
 
 				r.ServeHTTP(w, req)
@@ -210,7 +210,7 @@ func TestListModelsHandler_AllowedModelsFiltering(t *testing.T) {
 
 			t.Run("AllProviders", func(t *testing.T) {
 				w := httptest.NewRecorder()
-				req, err := http.NewRequest("GET", "/v1/models", nil)
+				req, err := http.NewRequest("GET", "/v1/models?include=deprecated", nil)
 				require.NoError(t, err)
 
 				r.ServeHTTP(w, req)
@@ -807,7 +807,7 @@ func TestListModelsHandler_DisallowedModelsFiltering(t *testing.T) {
 
 			t.Run("SingleProvider", func(t *testing.T) {
 				w := httptest.NewRecorder()
-				req, err := http.NewRequest("GET", "/v1/models?provider=openai", nil)
+				req, err := http.NewRequest("GET", "/v1/models?provider=openai&include=deprecated", nil)
 				require.NoError(t, err)
 
 				r.ServeHTTP(w, req)
@@ -833,7 +833,7 @@ func TestListModelsHandler_DisallowedModelsFiltering(t *testing.T) {
 
 			t.Run("AllProviders", func(t *testing.T) {
 				w := httptest.NewRecorder()
-				req, err := http.NewRequest("GET", "/v1/models", nil)
+				req, err := http.NewRequest("GET", "/v1/models?include=deprecated", nil)
 				require.NoError(t, err)
 
 				r.ServeHTTP(w, req)
