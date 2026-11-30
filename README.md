@@ -301,9 +301,28 @@ curl -fsSL https://raw.githubusercontent.com/inference-gateway/inference-gateway
 **What the script does:**
 
 - Automatically detects your operating system (Linux/macOS) and architecture (x86_64/arm64/armv7)
-- Downloads the appropriate binary from GitHub releases
+- Downloads the appropriate binary and `checksums.txt` from GitHub releases
+- Verifies the `checksums.txt` Sigstore signature with `cosign` when it is installed (and warns when it is not)
+- Refuses to install when the archive's sha256 does not match `checksums.txt`
 - Extracts and installs to `/usr/local/bin` (or custom directory)
 - Verifies the installation
+
+**Verifying a release manually:**
+
+If you prefer not to pipe a script to bash, download the archive, `checksums.txt` and
+`checksums.txt.sigstore.json` from the
+[release page](https://github.com/inference-gateway/inference-gateway/releases)
+and verify them yourself:
+
+```bash
+cosign verify-blob \
+  --bundle checksums.txt.sigstore.json \
+  --certificate-identity-regexp '^https://github\.com/inference-gateway/inference-gateway/\.github/workflows/release\.yml@' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  checksums.txt
+
+sha256sum -c --ignore-missing checksums.txt  # macOS: shasum -a 256 -c --ignore-missing checksums.txt
+```
 
 > **Windows users**: The install script is a bash script and does not run on Windows
 > natively. Download the Windows binary (`.zip`) directly from the

@@ -40,30 +40,77 @@ detect_arch() {
     esac
 }
 
-get_download_url() {
-    local os="$1"
-    local arch="$2"
-    local version="$3"
+CHECKSUMS_FILE="checksums.txt"
+SIGSTORE_BUNDLE="checksums.txt.sigstore.json"
+CERT_IDENTITY_REGEXP="^https://github\.com/${REPO}/\.github/workflows/release\.yml@"
+CERT_OIDC_ISSUER="https://token.actions.githubusercontent.com"
 
+fetch_release_json() {
+    local version="$1"
+    local release_url="https://api.github.com/repos/${REPO}/releases/tags/${version}"
     if [ "$version" = "latest" ]; then
-        local release_url="https://api.github.com/repos/${REPO}/releases/latest"
+        release_url="https://api.github.com/repos/${REPO}/releases/latest"
+    fi
+    curl -fsSL "$release_url" || error "Failed to fetch release information from ${release_url}"
+}
+
+asset_url() {
+    local release_json="$1"
+    local name="$2"
+    if command -v jq >/dev/null 2>&1; then
+        echo "$release_json" | jq -r --arg name "$name" '.assets[] | select(.name == $name) | .browser_download_url' | head -1
+        return
+    fi
+    echo "$release_json" | grep -o "\"browser_download_url\": *\"[^\"]*/${name}\"" | head -1 | sed 's/"browser_download_url": *"\(.*\)"/\1/'
+}
+
+require_asset_url() {
+    local url
+    url=$(asset_url "$1" "$2")
+    [ -n "$url" ] || error "Could not find asset $2 in the release"
+    echo "$url"
+}
+
+download() {
+    curl -fsSL -o "$2" "$1" || error "Failed to download $1"
+}
+
+sha256_check() {
+    if command -v sha256sum >/dev/null 2>&1; then
+        sha256sum -c -
+    elif command -v shasum >/dev/null 2>&1; then
+        shasum -a 256 -c -
     else
-        local release_url="https://api.github.com/repos/${REPO}/releases/tags/${version}"
+        error "Neither sha256sum nor shasum is installed - cannot verify the download"
     fi
+}
 
-    local release_json=$(curl -fsSL "$release_url")
-
-    local tag_name=$(echo "$release_json" | grep -o '"tag_name": *"[^"]*"' | head -1 | sed 's/"tag_name": *"\(.*\)"/\1/')
-
-    local asset_name="inference-gateway_${os}_${arch}.tar.gz"
-
-    local download_url=$(echo "$release_json" | grep -o "\"browser_download_url\": *\"[^\"]*${asset_name}\"" | sed 's/"browser_download_url": *"\(.*\)"/\1/')
-
-    if [ -z "$download_url" ]; then
-        error "Could not find binary for ${os}/${arch} in release ${tag_name}"
+verify_signature() {
+    local dir="$1"
+    local release_json="$2"
+    if ! command -v cosign >/dev/null 2>&1; then
+        warn "cosign is not installed - skipping signature verification of ${CHECKSUMS_FILE}. Install cosign (https://docs.sigstore.dev) to verify release provenance."
+        return
     fi
+    info "Verifying ${CHECKSUMS_FILE} signature with cosign..."
+    local bundle_url
+    bundle_url=$(require_asset_url "$release_json" "$SIGSTORE_BUNDLE")
+    download "$bundle_url" "${dir}/${SIGSTORE_BUNDLE}"
+    cosign verify-blob \
+        --bundle "${dir}/${SIGSTORE_BUNDLE}" \
+        --certificate-identity-regexp "$CERT_IDENTITY_REGEXP" \
+        --certificate-oidc-issuer "$CERT_OIDC_ISSUER" \
+        "${dir}/${CHECKSUMS_FILE}" >/dev/null || error "Signature verification of ${CHECKSUMS_FILE} failed - refusing to install"
+}
 
-    echo "$download_url"
+verify_checksum() {
+    local dir="$1"
+    local asset_name="$2"
+    local entry
+    entry=$(awk -v name="$asset_name" '$2 == name || $2 == ("*" name) { print; exit }' "${dir}/${CHECKSUMS_FILE}")
+    [ -n "$entry" ] || error "No checksum entry for ${asset_name} in ${CHECKSUMS_FILE} - refusing to install"
+    info "Verifying sha256 checksum of ${asset_name}..."
+    (cd "$dir" && echo "$entry" | sha256_check >/dev/null) || error "Checksum mismatch for ${asset_name} - refusing to install"
 }
 
 main() {
@@ -75,18 +122,27 @@ main() {
     info "Detected platform: ${os}/${arch}"
 
     info "Fetching release information..."
-    local download_url=$(get_download_url "$os" "$arch" "$VERSION")
+    local release_json
+    release_json=$(fetch_release_json "$VERSION")
+
+    local asset_name="inference-gateway_${os}_${arch}.tar.gz"
+    local download_url
+    download_url=$(asset_url "$release_json" "$asset_name")
+    [ -n "$download_url" ] || error "Could not find binary for ${os}/${arch} in release ${VERSION}"
+    local checksums_url
+    checksums_url=$(require_asset_url "$release_json" "$CHECKSUMS_FILE")
+
+    tmp_dir=$(mktemp -d)
+    trap 'rm -rf "$tmp_dir"' EXIT
 
     info "Downloading from: $download_url"
+    download "$download_url" "${tmp_dir}/${asset_name}"
+    download "$checksums_url" "${tmp_dir}/${CHECKSUMS_FILE}"
 
-    local tmp_dir=$(mktemp -d)
-    trap "rm -rf $tmp_dir" EXIT
+    verify_signature "$tmp_dir" "$release_json"
+    verify_checksum "$tmp_dir" "$asset_name"
 
-    local archive_path="${tmp_dir}/inference-gateway.tar.gz"
-    if ! curl -fsSL -o "$archive_path" "$download_url"; then
-        error "Failed to download binary"
-    fi
-
+    local archive_path="${tmp_dir}/${asset_name}"
     info "Extracting binary..."
     tar -xzf "$archive_path" -C "$tmp_dir"
 
