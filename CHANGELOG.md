@@ -2,6 +2,35 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.69.1](https://github.com/inference-gateway/inference-gateway/compare/v0.69.0...v0.69.1) (2026-11-30)
+
+### ♻️ Improvements
+
+* **api:** share one capability-gate 404 helper ([#978](https://github.com/inference-gateway/inference-gateway/issues/978)) ([75bb6bc](https://github.com/inference-gateway/inference-gateway/commit/75bb6bc250ce6b92e5c57d2804bc1217d7d21b1c))
+* **api:** share one filter-and-render tail in ListModelsHandler ([#977](https://github.com/inference-gateway/inference-gateway/issues/977)) ([b7e8c8f](https://github.com/inference-gateway/inference-gateway/commit/b7e8c8fb079b4b5d833dea6f76989d5f4d55b83f)), closes [#958](https://github.com/inference-gateway/inference-gateway/issues/958)
+* **api:** split ChatCompletionsHandler into steps ([#980](https://github.com/inference-gateway/inference-gateway/issues/980)) ([c4dda62](https://github.com/inference-gateway/inference-gateway/commit/c4dda62a0dfe3796cec542cce5bf4f1e111fa80e))
+* **config:** emit startup log lines through log/slog ([#979](https://github.com/inference-gateway/inference-gateway/issues/979)) ([00bf6a2](https://github.com/inference-gateway/inference-gateway/commit/00bf6a26f80ec7ff3db6c61a00f02f6b41b813b5))
+* **examples:** migrate keycloak CRs to v2beta1 ([#975](https://github.com/inference-gateway/inference-gateway/issues/975)) ([dd382c6](https://github.com/inference-gateway/inference-gateway/commit/dd382c65dbe4c81f38d06b4fc0fddfb900a1e35d))
+
+### 🐛 Bug Fixes
+
+* **docker:** run the shipped images as the distroless nonroot user ([#967](https://github.com/inference-gateway/inference-gateway/issues/967)) ([4e1a237](https://github.com/inference-gateway/inference-gateway/commit/4e1a237a5a1694b2df49fc9a1fbb53079a8306fd))
+* **install:** verify release checksum and cosign signature ([#968](https://github.com/inference-gateway/inference-gateway/issues/968)) ([edc6594](https://github.com/inference-gateway/inference-gateway/commit/edc65949ecac5cc2d1e2bc889257bdf2c77273d2))
+* **proxy:** forward only an allow-list of request headers upstream ([#971](https://github.com/inference-gateway/inference-gateway/issues/971)) ([9c2fe77](https://github.com/inference-gateway/inference-gateway/commit/9c2fe77be17f32a568fd8fc29f7785b581a46697))
+* **tts:** pin the llama-tts release and sha256 in source ([#976](https://github.com/inference-gateway/inference-gateway/issues/976)) ([edca196](https://github.com/inference-gateway/inference-gateway/commit/edca19661b77ef709a916113972e8f26429e41ff))
+
+### 👷 CI
+
+* set up orchestrators from repos.yaml ([#972](https://github.com/inference-gateway/inference-gateway/issues/972)) ([92abfa0](https://github.com/inference-gateway/inference-gateway/commit/92abfa037e5ddee674dce9aed10a81f03a9e87cb))
+* set up orchestrators from repos.yaml ([#974](https://github.com/inference-gateway/inference-gateway/issues/974)) ([3bdc08c](https://github.com/inference-gateway/inference-gateway/commit/3bdc08cd10aee2e031a61b143d5d93e565c6fcfa))
+
+### 🔧 Miscellaneous
+
+* **deps:** bump sigstore/cosign-installer ([#966](https://github.com/inference-gateway/inference-gateway/issues/966)) ([7f756e1](https://github.com/inference-gateway/inference-gateway/commit/7f756e1c7dff4829bbd8c04438b46b1de91b0f18))
+* **deps:** bump the gomod group with 3 updates ([#965](https://github.com/inference-gateway/inference-gateway/issues/965)) ([709f5fd](https://github.com/inference-gateway/inference-gateway/commit/709f5fdc2ec9b4599592cc9488ad6f354ff7bafe))
+* **examples:** bump keycloak to 26.8.2 ([#969](https://github.com/inference-gateway/inference-gateway/issues/969)) ([bc11cd2](https://github.com/inference-gateway/inference-gateway/commit/bc11cd2df6f230f74c7924af35a20ee70fc9fa9c))
+* **modelsdev:** sync the models.dev metadata table ([#973](https://github.com/inference-gateway/inference-gateway/issues/973)) ([d9ac115](https://github.com/inference-gateway/inference-gateway/commit/d9ac115c9778fde1675e72a828221435d063bdb4))
+
 ## [0.69.0](https://github.com/inference-gateway/inference-gateway/compare/v0.68.1...v0.69.0) (2026-11-29)
 
 ### ⚠ BREAKING CHANGES
