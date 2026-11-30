@@ -36,7 +36,6 @@ const (
 	CacheToolsDir  = ".infer/bin/tools"
 	CacheBinDir    = ".infer/bin"
 	CacheModelsDir = ".infer/models/tts"
-	checksumsName  = "checksums.txt"
 	referenceName  = "reference.wav"
 	outputName     = "speech.wav"
 
@@ -51,10 +50,13 @@ const (
 	// defaultTimeout is the belt-and-braces fallback for Timeout.
 	defaultTimeout = 300 * time.Second
 
-	downloadBufSize  = 256 << 10
-	stderrTailBytes  = 500
-	checksumsMaxSize = 1 << 20
-	bytesPerMB       = 1 << 20
+	downloadBufSize = 256 << 10
+	stderrTailBytes = 500
+	bytesPerMB      = 1 << 20
+
+	// binaryRelease is the inference-gateway/binaries release llama-tts is
+	// pinned to. Upgrade it in a PR together with binarySHA256.
+	binaryRelease = "v0.6.0"
 )
 
 // SupportedLanguages are the ISO 639-1 codes llama-tts's --tts-lang accepts
@@ -65,7 +67,7 @@ var SupportedLanguages = []string{"zh", "en", "de", "it", "pt", "es", "ja", "ko"
 var (
 	// Package vars (not consts) so tests can aim them at an httptest server
 	// instead of the real release / model hosts.
-	binaryRepoBase = "https://github.com/inference-gateway/binaries/releases/latest/download"
+	binaryRepoBase = "https://github.com/inference-gateway/binaries/releases/download/" + binaryRelease
 	modelRepoBase  = "https://huggingface.co/ggml-org/Qwen3-TTS-12Hz-1.7B-Base-GGUF/resolve/main"
 )
 
@@ -85,6 +87,16 @@ const (
 var modelSHA256 = map[string]string{
 	BackboneGGUF: "8d18c94acb2addd042f97da63c98be144eafa76d0d9495177eab65130cf85129",
 	MmprojGGUF:   "6fd65188839bcd6ecc91b277ad471e22a0edfada4699a0fe82f1165c18cfcce2",
+}
+
+// binarySHA256 pins each binaryRelease llama-tts asset's sha256, so the
+// executable the gateway runs is the one it was built against, not whatever
+// the release host serves. A package var (not const) only so tests can aim it at dummy payloads.
+var binarySHA256 = map[string]string{
+	"llama-tts-darwin-arm64":      "aa12f75661c30bfe3e41379df939433ce010ab45684a10213eea35424a71f929",
+	"llama-tts-linux-amd64":       "172bb0ecebef5280eb3c2f5e17074e029a95977d0d3ebe512f085de3a2d34800",
+	"llama-tts-linux-arm64":       "56942a51f19e60e44a0d243880d811cf2a07e0c5898a311d6121eaa2b0ea9681",
+	"llama-tts-windows-amd64.exe": "b688089f6b275c8b43758aaffb1c365765d7513c64d32574101fed9b2fe0c52f",
 }
 
 // NotReadyError means the local speech assets are not usable yet (still
@@ -300,40 +312,31 @@ func (e *Engine) ensure(ctx context.Context) error {
 	return nil
 }
 
-// ensureBinary downloads llama-tts when it is missing and replaces a cached one
-// whose sha256 differs from the latest release, following the binaries repo's
-// install.sh. An unreachable checksums.txt keeps whatever is already cached.
+// ensureBinary downloads the pinned llama-tts when the cache is missing it or
+// holds one whose sha256 differs from binarySHA256. A matching cache never
+// touches the network. A PATH binary is the operator's and is left alone.
 func (e *Engine) ensureBinary(ctx context.Context) error {
 	if p, err := exec.LookPath(BinaryName); err == nil {
 		e.logger.Debug("audio: using llama-tts from PATH; upgrades are the operator's", "binary", p)
 		return nil
 	}
 
-	dest, cached := e.cachedBinary()
 	asset := binaryAsset()
-	base := strings.TrimSuffix(binaryRepoBase, "/")
-	sums, err := e.fetchChecksums(ctx, base+"/"+checksumsName)
-	if err != nil {
-		if cached {
-			e.logger.Warn("audio: cannot check llama-tts for a newer release; keeping the cached binary",
-				"binary", dest, "error", err.Error())
-			return nil
-		}
-		return fmt.Errorf("fetching %s: %w", checksumsName, err)
-	}
-	want, ok := sums[asset]
+	want, ok := binarySHA256[asset]
 	if !ok {
-		return fmt.Errorf("%s has no entry for %s", checksumsName, asset)
+		return fmt.Errorf("no pinned %s %s build for this platform (%s)", BinaryName, binaryRelease, asset)
 	}
 
+	dest, cached := e.cachedBinary()
 	if cached {
 		got, err := fileSHA256(dest)
 		if err == nil && got == want {
 			return nil
 		}
-		e.logger.Info("audio: llama-tts is stale; downloading the latest release", "binary", dest)
+		e.logger.Info("audio: cached llama-tts does not match the pinned release; downloading it",
+			"binary", dest, "release", binaryRelease)
 	}
-	return e.download(ctx, base+"/"+asset, dest, want, 0o755)
+	return e.download(ctx, strings.TrimSuffix(binaryRepoBase, "/")+"/"+asset, dest, want, 0o755)
 }
 
 // cachedBinary returns the cached llama-tts and whether it exists. When it does
@@ -411,34 +414,6 @@ func (e *Engine) download(ctx context.Context, rawURL, dest, wantSHA string, mod
 	}
 	e.logger.Info("audio: downloaded speech asset", "file", dest, "bytes", got)
 	return nil
-}
-
-// fetchChecksums parses a checksums.txt ("sha256  filename" per line).
-func (e *Engine) fetchChecksums(ctx context.Context, url string) (map[string]string, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
-	if err != nil {
-		return nil, err
-	}
-	resp, err := e.http.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("%s responded %s", url, resp.Status)
-	}
-	body, err := io.ReadAll(io.LimitReader(resp.Body, checksumsMaxSize))
-	if err != nil {
-		return nil, err
-	}
-	sums := make(map[string]string)
-	for line := range strings.SplitSeq(string(body), "\n") {
-		fields := strings.Fields(line)
-		if len(fields) >= 2 {
-			sums[fields[1]] = strings.ToLower(fields[0])
-		}
-	}
-	return sums, nil
 }
 
 // resolveBinary returns the llama-tts binary to exec: PATH wins, then the
