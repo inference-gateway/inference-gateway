@@ -89,7 +89,7 @@ jobs:
       node: true
       kubernetes: true
       cosign: true
-      extra-tools: "Bash(helm:*),Bash(kubectl:*),Bash(k3d:*),Bash(ctlptl:*),Bash(docker:*),Bash(curl:*)"
+      extra-tools: "Bash(helm:*),Bash(kubectl:*),Bash(k3d:*),Bash(ctlptl:*),Bash(docker:*),Bash(curl:*),Bash(shellcheck:*),Bash(INSTALL_DIR=* bash install.sh)"
       debug: true
       plugins: |
         DietrichGebert/ponytail
