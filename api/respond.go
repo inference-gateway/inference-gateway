@@ -1,9 +1,11 @@
 package api
 
 import (
+	"fmt"
 	"io"
 	"net/http"
 	"strconv"
+	"strings"
 
 	middlewares "github.com/inference-gateway/inference-gateway/api/middlewares"
 )
@@ -35,24 +37,33 @@ func writeDataFromReader(w http.ResponseWriter, status int, contentLength int64,
 	_, _ = io.Copy(w, reader)
 }
 
-// audioEnabled reports whether the Audio API is switched on, writing the 404
-// AUDIO_ENABLED response when it is not.
-func (router *RouterImpl) audioEnabled(w http.ResponseWriter) bool {
-	if router.cfg.AudioEnabled {
+const (
+	capabilityDisabledLogFormat     = "%s api not enabled"
+	capabilityDisabledMessageFormat = "The %s API is not enabled. Set %s=true to enable it."
+)
+
+// capabilityEnabled reports whether an opt-in API is switched on, logging and
+// writing the 404 that names its env var when it is not.
+func (router *RouterImpl) capabilityEnabled(w http.ResponseWriter, enabled bool, apiName, envVar string) bool {
+	if enabled {
 		return true
 	}
-	router.logger.Error("audio api not enabled", nil)
-	middlewares.WriteJSON(w, http.StatusNotFound, ErrorResponse{Error: "The Audio API is not enabled. Set AUDIO_ENABLED=true to enable it."})
+	router.logger.Error(fmt.Sprintf(capabilityDisabledLogFormat, strings.ToLower(apiName)), nil)
+	middlewares.WriteJSON(w, http.StatusNotFound, ErrorResponse{Error: fmt.Sprintf(capabilityDisabledMessageFormat, apiName, envVar)})
 	return false
 }
 
-// videosEnabled reports whether the Videos API is switched on, writing the 404
-// VIDEOS_ENABLED response when it is not.
+// audioEnabled gates the Audio API on AUDIO_ENABLED.
+func (router *RouterImpl) audioEnabled(w http.ResponseWriter) bool {
+	return router.capabilityEnabled(w, router.cfg.AudioEnabled, "Audio", "AUDIO_ENABLED")
+}
+
+// videosEnabled gates the Videos API on VIDEOS_ENABLED.
 func (router *RouterImpl) videosEnabled(w http.ResponseWriter) bool {
-	if router.cfg.VideosEnabled {
-		return true
-	}
-	router.logger.Error("videos api not enabled", nil)
-	middlewares.WriteJSON(w, http.StatusNotFound, ErrorResponse{Error: "The Videos API is not enabled. Set VIDEOS_ENABLED=true to enable it."})
-	return false
+	return router.capabilityEnabled(w, router.cfg.VideosEnabled, "Videos", "VIDEOS_ENABLED")
+}
+
+// imagesEnabled gates the Images API on IMAGES_ENABLED.
+func (router *RouterImpl) imagesEnabled(w http.ResponseWriter) bool {
+	return router.capabilityEnabled(w, router.cfg.ImagesEnabled, "Images", "IMAGES_ENABLED")
 }

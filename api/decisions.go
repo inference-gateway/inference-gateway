@@ -3,7 +3,6 @@ package api
 import (
 	"net/http"
 
-	middlewares "github.com/inference-gateway/inference-gateway/api/middlewares"
 	systemone "github.com/inference-gateway/inference-gateway/internal/decisions/systemone"
 	constants "github.com/inference-gateway/inference-gateway/providers/constants"
 	types "github.com/inference-gateway/inference-gateway/providers/types"
@@ -14,9 +13,7 @@ import (
 // Ollama, Ollama Cloud and llama.cpp go through internal/decisions/systemone,
 // and providers without a decisions endpoint receive a 400.
 func (router *RouterImpl) DecisionsHandler(w http.ResponseWriter, r *http.Request) {
-	if !router.cfg.DecisionsEnabled {
-		router.logger.Error("decisions api not enabled", nil)
-		middlewares.WriteJSON(w, http.StatusNotFound, ErrorResponse{Error: "The Decisions API is not enabled. Set DECISIONS_ENABLED=true to enable it."})
+	if !router.capabilityEnabled(w, router.cfg.DecisionsEnabled, "Decisions", "DECISIONS_ENABLED") {
 		return
 	}
 
