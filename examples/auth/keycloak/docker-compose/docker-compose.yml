@@ -6,7 +6,7 @@ services:
   # so every issued token carries the same issuer the gateway discovers on the
   # compose network - even when you request the token from the host on port 8081.
   keycloak:
-    image: quay.io/keycloak/keycloak:26.3.2
+    image: quay.io/keycloak/keycloak:26.8.2
     command: start-dev --import-realm
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin

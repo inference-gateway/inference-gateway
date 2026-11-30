@@ -199,6 +199,11 @@ curl http://localhost:8080/v1/videos/elevenlabs:gen_abc123/content -o video.mp4
 Any method and path, appended to the provider's `<PROVIDER>_API_URL` with its configured key injected. Send
 `Accept: text/event-stream` to stream.
 
+Only `Content-Type`, `Accept`, `Accept-Encoding`, `Content-Length` and `User-Agent` are forwarded from the client
+request, plus the provider credential, the provider's configured extra headers and the trace context. Every other
+header - `Cookie`, `X-Forwarded-*`, `Forwarded`, identity headers from an auth proxy, provider-specific headers like
+`OpenAI-Organization` or `anthropic-beta` - is dropped.
+
 ```bash
 curl http://localhost:8080/proxy/openai/models | jq .
 ```
