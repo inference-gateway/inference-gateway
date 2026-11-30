@@ -88,7 +88,6 @@ jobs:
       prettier: true
       node: true
       kubernetes: true
-      # bash + shellcheck: e2e-testing install.sh (curl|bash installs) - both preinstalled on ubuntu-24.04 runner images
       extra-tools: "Bash(helm:*),Bash(kubectl:*),Bash(k3d:*),Bash(ctlptl:*),Bash(docker:*),Bash(curl:*),Bash(bash:*),Bash(shellcheck:*)"
       debug: true
       plugins: |
