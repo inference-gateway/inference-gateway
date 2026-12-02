@@ -170,20 +170,15 @@ func (a *Agent) RunWithStream(ctx context.Context, provider core.IProvider, mode
 					break
 				}
 
-				lineStr := string(line)
-				trimmedLine := strings.TrimSpace(lineStr)
-
-				if strings.Contains(trimmedLine, types.SSEDoneData) {
-					responseBodyBuilder.Write(line)
+				chunkData, found := strings.CutPrefix(strings.TrimSpace(string(line)), types.SSEDataFieldPrefix)
+				if !found {
 					continue
 				}
-
-				chunkData, found := strings.CutPrefix(trimmedLine, types.SSEDataFieldPrefix)
-				if !found || chunkData == "" {
-					continue
-				}
-
 				chunkData = strings.TrimSpace(chunkData)
+				if chunkData == "" || chunkData == types.SSEDoneData {
+					continue
+				}
+
 				formattedData := []byte(types.SSEDataPrefix + chunkData + "\n\n")
 				responseBodyBuilder.Write(formattedData)
 

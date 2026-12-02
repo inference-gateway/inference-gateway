@@ -541,6 +541,27 @@ func TestAgent_ExecuteTools_CountsCallAndHidesEvaluationError(t *testing.T) {
 	assert.Equal(t, want, toolResultContent(t, results[0]))
 }
 
+func TestAgent_RunWithStream_preservesDoneMarkerInContent(t *testing.T) {
+	const model = "test-model"
+	const payload = `{"id":"test","choices":[{"index":0,"delta":{"content":"The stream ends with [DONE]."},"finish_reason":null}]}`
+	ctrl := gomock.NewController(t)
+	provider := providers.NewMockIProvider(ctrl)
+	agent := mcp.NewAgent(logger.NewNoopLogger(), mcpmocks.NewMockMCPClientInterface(ctrl))
+
+	upstream := make(chan []byte, 2)
+	upstream <- []byte(types.SSEDataFieldPrefix + payload)
+	upstream <- []byte(types.SSEDataFieldPrefix + types.SSEDoneData)
+	close(upstream)
+	provider.EXPECT().StreamChatCompletions(gomock.Any(), gomock.Any()).Return(upstream, nil).Times(1)
+
+	downstream := make(chan []byte, 3)
+	body := &types.CreateChatCompletionRequest{Model: model}
+	require.NoError(t, agent.RunWithStream(t.Context(), provider, model, downstream, body))
+	require.Len(t, downstream, 2)
+	assert.Equal(t, types.SSEDataPrefix+payload+"\n\n", string(<-downstream))
+	assert.Equal(t, types.SSEDoneEvent, string(<-downstream))
+}
+
 func TestAgent_RunWithStream(t *testing.T) {
 	tests := []struct {
 		name              string
