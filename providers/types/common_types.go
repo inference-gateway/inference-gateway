@@ -276,6 +276,51 @@ func (e CreateSpeechRequestResponseFormat) Valid() bool {
 	}
 }
 
+// Defines values for CreateTranscriptionRequestResponseFormat.
+const (
+	CreateTranscriptionRequestResponseFormatJSON        CreateTranscriptionRequestResponseFormat = "json"
+	CreateTranscriptionRequestResponseFormatSrt         CreateTranscriptionRequestResponseFormat = "srt"
+	CreateTranscriptionRequestResponseFormatText        CreateTranscriptionRequestResponseFormat = "text"
+	CreateTranscriptionRequestResponseFormatVerboseJSON CreateTranscriptionRequestResponseFormat = "verbose_json"
+	CreateTranscriptionRequestResponseFormatVtt         CreateTranscriptionRequestResponseFormat = "vtt"
+)
+
+// Valid indicates whether the value is a known member of the CreateTranscriptionRequestResponseFormat enum.
+func (e CreateTranscriptionRequestResponseFormat) Valid() bool {
+	switch e {
+	case CreateTranscriptionRequestResponseFormatJSON:
+		return true
+	case CreateTranscriptionRequestResponseFormatSrt:
+		return true
+	case CreateTranscriptionRequestResponseFormatText:
+		return true
+	case CreateTranscriptionRequestResponseFormatVerboseJSON:
+		return true
+	case CreateTranscriptionRequestResponseFormatVtt:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateTranscriptionRequestTimestampGranularities.
+const (
+	TranscriptionTimestampSegment CreateTranscriptionRequestTimestampGranularities = "segment"
+	TranscriptionTimestampWord    CreateTranscriptionRequestTimestampGranularities = "word"
+)
+
+// Valid indicates whether the value is a known member of the CreateTranscriptionRequestTimestampGranularities enum.
+func (e CreateTranscriptionRequestTimestampGranularities) Valid() bool {
+	switch e {
+	case TranscriptionTimestampSegment:
+		return true
+	case TranscriptionTimestampWord:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for DecisionQuestionType.
 const (
 	Choice    DecisionQuestionType = "choice"
@@ -2252,6 +2297,67 @@ type CreateSpeechRequest struct {
 // CreateSpeechRequestResponseFormat The audio format of the response.
 type CreateSpeechRequestResponseFormat string
 
+// CreateTranscriptionRequest Request body for transcribing audio via the OpenAI-compatible Audio
+// API.
+type CreateTranscriptionRequest struct {
+	// File The audio file object (not file name) to transcribe, in one of
+	// these formats: flac, mp3, mp4, mpeg, mpga, m4a, ogg, wav, or webm.
+	// The local engine (`local/whisper-tiny`) reads wav, mp3, flac and
+	// ogg.
+	File openapi_types.File `json:"file"`
+
+	// Language The language of the input audio in ISO-639-1 format (e.g. `en`).
+	// Supplying it improves accuracy and latency. Detected when unset.
+	Language *string `json:"language,omitempty"`
+
+	// Model Model ID to use for transcription (e.g. `local/whisper-tiny` or `openai/whisper-1`).
+	Model string `json:"model"`
+
+	// Prompt An optional text to guide the model's style or continue a previous audio segment. It should match the audio language.
+	Prompt *string `json:"prompt,omitempty"`
+
+	// ResponseFormat The format of the transcription.
+	ResponseFormat *CreateTranscriptionRequestResponseFormat `json:"response_format,omitempty"`
+
+	// Temperature The sampling temperature, between 0 and 1.
+	Temperature *float32 `json:"temperature,omitempty"`
+
+	// TimestampGranularities The timestamp granularities to populate. `response_format` must be
+	// `verbose_json` to use them. Word timestamps add latency.
+	TimestampGranularities *[]CreateTranscriptionRequestTimestampGranularities `json:"timestamp_granularities,omitempty"`
+}
+
+// CreateTranscriptionRequestResponseFormat The format of the transcription.
+type CreateTranscriptionRequestResponseFormat string
+
+// CreateTranscriptionRequestTimestampGranularities defines model for CreateTranscriptionRequest.TimestampGranularities.
+type CreateTranscriptionRequestTimestampGranularities string
+
+// CreateTranscriptionResponseJSON A transcription of the input audio.
+type CreateTranscriptionResponseJSON struct {
+	// Text The transcribed text.
+	Text string `json:"text"`
+}
+
+// CreateTranscriptionResponseVerboseJSON A transcription of the input audio with its language, its duration and
+// the timestamps asked for in `timestamp_granularities`.
+type CreateTranscriptionResponseVerboseJSON struct {
+	// Duration The duration of the input audio in seconds.
+	Duration float64 `json:"duration"`
+
+	// Language The language of the input audio.
+	Language string `json:"language"`
+
+	// Segments Segments of the transcribed text and their timestamps.
+	Segments *[]TranscriptionSegment `json:"segments,omitempty"`
+
+	// Text The transcribed text.
+	Text string `json:"text"`
+
+	// Words Extracted words and their timestamps.
+	Words *[]TranscriptionWord `json:"words,omitempty"`
+}
+
 // CreateVideoRequest Request body for creating a video generation job, shaped like the
 // Videos API OpenAI retired. Sent as `multipart/form-data`.
 type CreateVideoRequest struct {
@@ -3614,6 +3720,51 @@ type ToolCallExtraContent_Google struct {
 	AdditionalProperties map[string]any `json:"-"`
 }
 
+// TranscriptionSegment One transcribed segment and when it is spoken.
+type TranscriptionSegment struct {
+	// AvgLogprob Average logprob of the segment. If the value is lower than -1, consider the logprobs failed.
+	AvgLogprob float32 `json:"avg_logprob"`
+
+	// CompressionRatio Compression ratio of the segment. If the value is greater than 2.4, consider the compression failed.
+	CompressionRatio float32 `json:"compression_ratio"`
+
+	// End End time of the segment in seconds.
+	End float64 `json:"end"`
+
+	// ID Unique identifier of the segment.
+	ID int `json:"id"`
+
+	// NoSpeechProb Probability of no speech in the segment. If the value is higher than 1.0 and the `avg_logprob` is below -1, consider this segment silent.
+	NoSpeechProb float32 `json:"no_speech_prob"`
+
+	// Seek Seek offset of the segment.
+	Seek int `json:"seek"`
+
+	// Start Start time of the segment in seconds.
+	Start float64 `json:"start"`
+
+	// Temperature Temperature parameter used for generating the segment.
+	Temperature float32 `json:"temperature"`
+
+	// Text Text content of the segment.
+	Text string `json:"text"`
+
+	// Tokens Array of token IDs for the text content.
+	Tokens []int `json:"tokens"`
+}
+
+// TranscriptionWord One transcribed word and when it is spoken.
+type TranscriptionWord struct {
+	// End End time of the word in seconds.
+	End float64 `json:"end"`
+
+	// Start Start time of the word in seconds.
+	Start float64 `json:"start"`
+
+	// Word The text content of the word.
+	Word string `json:"word"`
+}
+
 // VideoJob A video generation job. Returned by `POST /videos` and
 // `GET /videos/{video_id}`.
 type VideoJob struct {
@@ -3736,6 +3887,9 @@ type SFXNotSupported = Error
 // SpeechNotSupported defines model for SpeechNotSupported.
 type SpeechNotSupported = Error
 
+// TranscriptionNotSupported defines model for TranscriptionNotSupported.
+type TranscriptionNotSupported = Error
+
 // Unauthorized defines model for Unauthorized.
 type Unauthorized = Error
 
@@ -3768,6 +3922,17 @@ type CreateSFXParams struct {
 type CreateSpeechParams struct {
 	// Provider Specific provider to use (default determined by model)
 	Provider *Provider `form:"provider,omitempty" json:"provider,omitempty"`
+}
+
+// CreateTranscriptionParams defines parameters for CreateTranscription.
+type CreateTranscriptionParams struct {
+	// Provider Specific provider to use (default determined by model)
+	Provider *Provider `form:"provider,omitempty" json:"provider,omitempty"`
+}
+
+// CreateTranscription200JSONResponseBody defines parameters for CreateTranscription.
+type CreateTranscription200JSONResponseBody struct {
+	union json.RawMessage
 }
 
 // CreateChatCompletionParams defines parameters for CreateChatCompletion.
@@ -3933,6 +4098,9 @@ type CreateSFXJSONRequestBody = CreateSFXRequest
 
 // CreateSpeechJSONRequestBody defines body for CreateSpeech for application/json ContentType.
 type CreateSpeechJSONRequestBody = CreateSpeechRequest
+
+// CreateTranscriptionMultipartRequestBody defines body for CreateTranscription for multipart/form-data ContentType.
+type CreateTranscriptionMultipartRequestBody = CreateTranscriptionRequest
 
 // CreateChatCompletionJSONRequestBody defines body for CreateChatCompletion for application/json ContentType.
 type CreateChatCompletionJSONRequestBody = CreateChatCompletionRequest
@@ -5852,6 +6020,68 @@ func (t ResponseToolChoice) MarshalJSON() ([]byte, error) {
 }
 
 func (t *ResponseToolChoice) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsCreateTranscriptionResponseJSON returns the union data inside the CreateTranscription200JSONResponseBody as a CreateTranscriptionResponseJSON
+func (t CreateTranscription200JSONResponseBody) AsCreateTranscriptionResponseJSON() (CreateTranscriptionResponseJSON, error) {
+	var body CreateTranscriptionResponseJSON
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateTranscriptionResponseJSON overwrites any union data inside the CreateTranscription200JSONResponseBody as the provided CreateTranscriptionResponseJSON
+func (t *CreateTranscription200JSONResponseBody) FromCreateTranscriptionResponseJSON(v CreateTranscriptionResponseJSON) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateTranscriptionResponseJSON performs a merge with any union data inside the CreateTranscription200JSONResponseBody, using the provided CreateTranscriptionResponseJSON
+func (t *CreateTranscription200JSONResponseBody) MergeCreateTranscriptionResponseJSON(v CreateTranscriptionResponseJSON) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCreateTranscriptionResponseVerboseJSON returns the union data inside the CreateTranscription200JSONResponseBody as a CreateTranscriptionResponseVerboseJSON
+func (t CreateTranscription200JSONResponseBody) AsCreateTranscriptionResponseVerboseJSON() (CreateTranscriptionResponseVerboseJSON, error) {
+	var body CreateTranscriptionResponseVerboseJSON
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateTranscriptionResponseVerboseJSON overwrites any union data inside the CreateTranscription200JSONResponseBody as the provided CreateTranscriptionResponseVerboseJSON
+func (t *CreateTranscription200JSONResponseBody) FromCreateTranscriptionResponseVerboseJSON(v CreateTranscriptionResponseVerboseJSON) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateTranscriptionResponseVerboseJSON performs a merge with any union data inside the CreateTranscription200JSONResponseBody, using the provided CreateTranscriptionResponseVerboseJSON
+func (t *CreateTranscription200JSONResponseBody) MergeCreateTranscriptionResponseVerboseJSON(v CreateTranscriptionResponseVerboseJSON) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t CreateTranscription200JSONResponseBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *CreateTranscription200JSONResponseBody) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
