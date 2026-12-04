@@ -675,6 +675,12 @@ paths:
         '415':
           description: Unsupported content type
   /proxy/{provider}/{path}:
+    description: |
+      Raw passthrough to the provider's API.
+      Only an allow-list of client request headers is forwarded upstream: `Content-Type`, `Accept`, `Accept-Encoding`, `Content-Length` and `User-Agent`.
+      Every other client header is dropped, including `Authorization`, `Cookie`, `X-Forwarded-*`, `Forwarded` and provider-specific headers such as `OpenAI-Organization` or `anthropic-beta`.
+      The gateway then adds the provider credential, the provider's configured extra headers and the trace context.
+      Set provider-specific headers through the provider's extra headers configuration instead.
     parameters:
       - name: provider
         in: path
