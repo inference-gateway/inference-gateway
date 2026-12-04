@@ -65,7 +65,7 @@ func TestProxyForwardsOnlyAllowListedHeaders(t *testing.T) {
 				Server:    &config.ServerConfig{ReadTimeout: 5 * time.Second, WriteTimeout: 5 * time.Second},
 				Providers: providerCfg,
 			}
-			router := api.NewRouter(cfg, log, registry.NewProviderRegistry(providerCfg, log), httpClient, nil, nil, nil, nil, nil)
+			router := api.NewRouter(cfg, log, registry.NewProviderRegistry(providerCfg, log), httpClient, nil, nil, nil, nil, nil, nil)
 			mux := http.NewServeMux()
 			mux.HandleFunc("/proxy/{provider}/{path...}", router.ProxyHandler)
 			gateway := httptest.NewServer(mux)

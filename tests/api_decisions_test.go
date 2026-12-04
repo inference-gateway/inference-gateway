@@ -89,7 +89,7 @@ func newDecisionsRouter(t *testing.T, upstreamURL string, enabled bool) *api.Rou
 		DecisionsEnabled: enabled,
 	}
 
-	return api.NewRouter(cfg, log, registry.NewProviderRegistry(providerCfg, log), mockClient, nil, nil, nil, nil, nil)
+	return api.NewRouter(cfg, log, registry.NewProviderRegistry(providerCfg, log), mockClient, nil, nil, nil, nil, nil, nil)
 }
 
 func serveDecisions(t *testing.T, router *api.RouterImpl, target, body string) *httptest.ResponseRecorder {

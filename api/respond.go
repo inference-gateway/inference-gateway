@@ -58,6 +58,12 @@ func (router *RouterImpl) audioEnabled(w http.ResponseWriter) bool {
 	return router.capabilityEnabled(w, router.cfg.AudioEnabled, "Audio", "AUDIO_ENABLED")
 }
 
+// transcriptionsEnabled gates transcription on TRANSCRIPTIONS_ENABLED and the
+// local engine main builds for it.
+func (router *RouterImpl) transcriptionsEnabled(w http.ResponseWriter) bool {
+	return router.capabilityEnabled(w, router.cfg.TranscriptionsEnabled && router.stt != nil, "Transcriptions", "TRANSCRIPTIONS_ENABLED")
+}
+
 // videosEnabled gates the Videos API on VIDEOS_ENABLED.
 func (router *RouterImpl) videosEnabled(w http.ResponseWriter) bool {
 	return router.capabilityEnabled(w, router.cfg.VideosEnabled, "Videos", "VIDEOS_ENABLED")
