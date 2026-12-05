@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.71.1](https://github.com/inference-gateway/inference-gateway/compare/v0.71.0...v0.71.1) (2026-12-05)
+
+### 🔧 Miscellaneous
+
+* **deps:** bump actions/setup-node ([#988](https://github.com/inference-gateway/inference-gateway/issues/988)) ([481d64d](https://github.com/inference-gateway/inference-gateway/commit/481d64d24080caaa455d8add10c2acb99730ecce))
+* **deps:** bump flox dependencies to latest ([#987](https://github.com/inference-gateway/inference-gateway/issues/987)) ([6b03dbb](https://github.com/inference-gateway/inference-gateway/commit/6b03dbbbfe98b95690ecd088cd996a15fb2e0aa4))
+
 ## [0.71.0](https://github.com/inference-gateway/inference-gateway/compare/v0.70.0...v0.71.0) (2026-12-05)
 
 ### ✨ Features
