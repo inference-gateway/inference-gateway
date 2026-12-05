@@ -16,7 +16,14 @@ import (
 
 	assets "github.com/inference-gateway/inference-gateway/internal/platform/assets"
 	logger "github.com/inference-gateway/inference-gateway/internal/platform/logger"
+	types "github.com/inference-gateway/inference-gateway/providers/types"
 )
+
+// Modalities describes what the engine consumes and produces, listed on GET /v1/models.
+var Modalities = types.ModelModalities{
+	Input:  []types.Modality{types.ModalityAudio},
+	Output: []types.Modality{types.ModalityText},
+}
 
 const (
 	// ReservedModelID is the gateway model id routed to the built-in local

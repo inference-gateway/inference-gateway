@@ -159,7 +159,7 @@ For streaming the tokens simply add to the request body `stream: true`.
 | Endpoint                                        | Description                                                                                                                                                                                                                                                                                                                                                          |
 | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET /health`                                   | Liveness probe, no authentication required                                                                                                                                                                                                                                                                                                                           |
-| `GET /v1/models`                                | List models from every configured provider                                                                                                                                                                                                                                                                                                                           |
+| `GET /v1/models`                                | List models from every configured provider, filterable with `?input_modalities=` and `?output_modalities=` (comma-separated), plus the built-in `local/*` engines whose API is enabled                                                                                                                                                                               |
 | `POST /mcp`                                     | The gateway as an MCP server: one JSON-RPC 2.0 endpoint aggregating every configured MCP server, so a client configures a single entry. Opt-in via `MCP_ENABLED=true` **and** `MCP_EXPOSE=true`, otherwise the endpoint returns 403                                                                                                                                  |
 | `GET /.well-known/oauth-protected-resource/mcp` | OAuth 2.0 Protected Resource Metadata ([RFC 9728](https://datatracker.ietf.org/doc/html/rfc9728)) for `POST /mcp`, so an MCP client discovers the authorization server on its own. No authentication required - served while `AUTH_ENABLED=true`, `MCP_ENABLED=true` and `MCP_EXPOSE=true`, otherwise 404                                                            |
 | `GET /.well-known/agent-card.json`              | The gateway's own A2A agent card: the skills of every agent in `A2A_AGENTS`, ids prefixed `<alias>_`, and one interface per agent naming the alias as its tenant. No authentication required. Opt-in via `A2A_ENABLED=true`, otherwise 404                                                                                                                           |
@@ -190,6 +190,15 @@ from an explicit `?provider=` query parameter.
 every provider. `GET /v1/models?include=deprecated` lists them again, and
 `ALLOWED_MODELS` entries are always listed. Requests naming a deprecated model
 are still forwarded.
+
+`GET /v1/models?input_modalities=audio&output_modalities=text` keeps only the
+models whose models.dev modalities contain every listed value (an unknown value
+answers 400), so a client learns what a gateway serves without probing gated
+routes. Models the community tables do not know are listed unfiltered and
+match no filter. The built-in engines appear as `served_by: local` models
+while their gate is on: `local/whisper-tiny` (`TRANSCRIPTIONS_ENABLED`),
+`local/qwen3-tts` (`AUDIO_ENABLED`) and `local/musetalk` (`VIDEOS_ENABLED`) -
+`?provider=local` lists just those.
 
 With `ROUTING_ENABLED=true` and a `ROUTING_CONFIG_PATH` pool file,
 `/v1/chat/completions` first resolves logical model aliases against the

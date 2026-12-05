@@ -904,6 +904,7 @@ const (
 	Google      Provider = "google"
 	Groq        Provider = "groq"
 	Llamacpp    Provider = "llamacpp"
+	Local       Provider = "local"
 	Minimax     Provider = "minimax"
 	Mirelo      Provider = "mirelo"
 	Mistral     Provider = "mistral"
@@ -934,6 +935,8 @@ func (e Provider) Valid() bool {
 	case Groq:
 		return true
 	case Llamacpp:
+		return true
+	case Local:
 		return true
 	case Minimax:
 		return true
@@ -2589,8 +2592,13 @@ type ImagesResponse struct {
 
 // ListModelsResponse Response structure for listing models
 type ListModelsResponse struct {
-	Data     []Model   `json:"data"`
-	Object   string    `json:"object"`
+	Data   []Model `json:"data"`
+	Object string  `json:"object"`
+
+	// Provider The provider a request is routed to, or that serves a model. `local`
+	// is the gateway itself: its built-in engines are listed as
+	// `local/<engine>` models and it is never configured - it has no API URL,
+	// no API key and no entry in `x-provider-configs`.
 	Provider *Provider `json:"provider,omitempty"`
 }
 
@@ -3135,7 +3143,12 @@ type MessagesUsage struct {
 // Modality A single input or output modality
 type Modality string
 
-// Model Common model information
+// Model Common model information. The gateway's built-in engines appear as
+// models with `served_by: local` and `owned_by: inference-gateway` while
+// their API is enabled: `local/whisper-tiny` (input `audio`, output
+// `text`) with `TRANSCRIPTIONS_ENABLED`, `local/qwen3-tts` (input `text`,
+// output `audio`) with `AUDIO_ENABLED`, and `local/musetalk` (input
+// `audio` and `image`, output `video`) with `VIDEOS_ENABLED`.
 type Model struct {
 	// ContextWindow Context window information for the model (included when `include=context_window`)
 	ContextWindow *ContextWindow `json:"context_window,omitempty"`
@@ -3148,11 +3161,16 @@ type Model struct {
 	OwnedBy    string           `json:"owned_by"`
 
 	// Pricing Pricing information for the model (included when `include=pricing`)
-	Pricing  *Pricing `json:"pricing,omitempty"`
+	Pricing *Pricing `json:"pricing,omitempty"`
+
+	// ServedBy The provider a request is routed to, or that serves a model. `local`
+	// is the gateway itself: its built-in engines are listed as
+	// `local/<engine>` models and it is never configured - it has no API URL,
+	// no API key and no entry in `x-provider-configs`.
 	ServedBy Provider `json:"served_by"`
 }
 
-// ModelModalities The input and output modalities of a model, mirroring the models.dev dataset shape. Vision models accept `image` in `input`; image-generation models list `image` in `output` - when `output` carries `image` but not `text`, the model only generates images and cannot chat. Decision models list `decisions` in `output`: they answer the Decisions API (`POST /decisions`) with typed, probability-weighted answers, the same value llama.cpp advertises as `output_modalities` on its models listing.
+// ModelModalities The input and output modalities of a model, mirroring the models.dev dataset shape. Vision models accept `image` in `input`; image-generation models list `image` in `output` - when `output` carries `image` but not `text`, the model only generates images and cannot chat. Decision models list `decisions` in `output`: they answer the Decisions API (`POST /decisions`) with typed, probability-weighted answers, the same value llama.cpp advertises as `output_modalities` on its models listing. A model the community tables do not know has unknown modalities: it is listed when no modality filter is set and matches no `input_modalities` or `output_modalities` filter.
 type ModelModalities struct {
 	Input  []Modality `json:"input"`
 	Output []Modality `json:"output"`
@@ -3202,7 +3220,10 @@ type Pricing struct {
 // PricingSource Source of the pricing information
 type PricingSource string
 
-// Provider defines model for Provider.
+// Provider The provider a request is routed to, or that serves a model. `local`
+// is the gateway itself: its built-in engines are listed as
+// `local/<engine>` models and it is never configured - it has no API URL,
+// no API key and no entry in `x-provider-configs`.
 type Provider string
 
 // ProviderAuthType Authentication type for providers
@@ -4035,6 +4056,21 @@ type ListModelsParams struct {
 	// which are hidden by default, and adds no field.
 	// When omitted, the response remains unchanged (backward compatible).
 	Include *[]ListModelsParamsInclude `form:"include,omitempty" json:"include,omitempty"`
+
+	// InputModalities Comma-separated modalities a model must accept, e.g. `audio` for
+	// models that transcribe. A model matches when its input modalities
+	// contain every listed value. Combines with `provider` and is
+	// independent of `include` - the response still omits `modalities`
+	// unless `include=modalities` is set. Models whose modalities are
+	// unknown match no filter. An unknown value answers `400`.
+	InputModalities *[]Modality `form:"input_modalities,omitempty" json:"input_modalities,omitempty"`
+
+	// OutputModalities Comma-separated modalities a model must produce, e.g. `audio` for
+	// speech synthesis or `video` for video generation. Same matching
+	// rule as `input_modalities`. `input_modalities=audio&output_modalities=text`
+	// lists the models that transcribe, so a client learns what the
+	// gateway serves from this list instead of probing gated routes.
+	OutputModalities *[]Modality `form:"output_modalities,omitempty" json:"output_modalities,omitempty"`
 }
 
 // ListModelsParamsInclude defines parameters for ListModels.
