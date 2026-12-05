@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.70.0](https://github.com/inference-gateway/inference-gateway/compare/v0.69.1...v0.70.0) (2026-12-05)
+
+### ✨ Features
+
+* **audio:** transcribe speech locally with whisper.cpp on /v1/audio/transcriptions ([#984](https://github.com/inference-gateway/inference-gateway/issues/984)) ([5d1ae53](https://github.com/inference-gateway/inference-gateway/commit/5d1ae53b9019a4955f659660ee1104fa3fb3974f))
+* sync generated types with schemas v1.15.1 ([#983](https://github.com/inference-gateway/inference-gateway/issues/983)) ([d741541](https://github.com/inference-gateway/inference-gateway/commit/d7415419145b9f87ee32f5fa7cac12f78515ff09))
+
+### 🐛 Bug Fixes
+
+* **mcp:** preserve DONE markers embedded in stream content ([#981](https://github.com/inference-gateway/inference-gateway/issues/981)) ([8abdcdd](https://github.com/inference-gateway/inference-gateway/commit/8abdcdd3010000c4f105217cedda4fb3625a1ff8))
+
 ## [0.69.1](https://github.com/inference-gateway/inference-gateway/compare/v0.69.0...v0.69.1) (2026-11-30)
 
 ### ♻️ Improvements
