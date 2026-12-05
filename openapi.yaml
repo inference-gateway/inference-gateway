@@ -113,6 +113,37 @@ paths:
             `deprecated` lists models the community tables mark as deprecated,
             which are hidden by default, and adds no field.
             When omitted, the response remains unchanged (backward compatible).
+        - name: input_modalities
+          in: query
+          required: false
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/Modality'
+          description: |
+            Comma-separated modalities a model must accept, e.g. `audio` for
+            models that transcribe. A model matches when its input modalities
+            contain every listed value. Combines with `provider` and is
+            independent of `include` - the response still omits `modalities`
+            unless `include=modalities` is set. Models whose modalities are
+            unknown match no filter. An unknown value answers `400`.
+        - name: output_modalities
+          in: query
+          required: false
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/Modality'
+          description: |
+            Comma-separated modalities a model must produce, e.g. `audio` for
+            speech synthesis or `video` for video generation. Same matching
+            rule as `input_modalities`. `input_modalities=audio&output_modalities=text`
+            lists the models that transcribe, so a client learns what the
+            gateway serves from this list instead of probing gated routes.
       responses:
         '200':
           description: List of available models
@@ -294,7 +325,7 @@ paths:
                           output:
                             - image
         '400':
-          description: Bad request - unsupported include value
+          description: Bad request - unsupported include or modality value
           content:
             application/json:
               schema:
@@ -1694,6 +1725,11 @@ components:
   schemas:
     Provider:
       type: string
+      description: |
+        The provider a request is routed to, or that serves a model. `local`
+        is the gateway itself: its built-in engines are listed as
+        `local/<engine>` models and it is never configured - it has no API URL,
+        no API key and no entry in `x-provider-configs`.
       enum:
         - ollama
         - ollama_cloud
@@ -1713,6 +1749,7 @@ components:
         - zai
         - webwright
         - mirelo
+        - local
       x-provider-configs:
         ollama:
           id: 'ollama'
@@ -2499,7 +2536,13 @@ components:
         - updated_at
     Model:
       type: object
-      description: Common model information
+      description: |
+        Common model information. The gateway's built-in engines appear as
+        models with `served_by: local` and `owned_by: inference-gateway` while
+        their API is enabled: `local/whisper-tiny` (input `audio`, output
+        `text`) with `TRANSCRIPTIONS_ENABLED`, `local/qwen3-tts` (input `text`,
+        output `audio`) with `AUDIO_ENABLED`, and `local/musetalk` (input
+        `audio` and `image`, output `video`) with `VIDEOS_ENABLED`.
       properties:
         id:
           type: string
@@ -2551,6 +2594,9 @@ components:
         images and cannot chat. Decision models list `decisions` in `output`: they answer
         the Decisions API (`POST /decisions`) with typed, probability-weighted answers, the
         same value llama.cpp advertises as `output_modalities` on its models listing.
+        A model the community tables do not know has unknown modalities: it is listed
+        when no modality filter is set and matches no `input_modalities` or
+        `output_modalities` filter.
       properties:
         input:
           type: array
