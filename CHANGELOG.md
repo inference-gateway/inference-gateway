@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.71.0](https://github.com/inference-gateway/inference-gateway/compare/v0.70.0...v0.71.0) (2026-12-05)
+
+### ✨ Features
+
+* **models:** filter get /v1/models by modality and list the built-in engines as local models ([#986](https://github.com/inference-gateway/inference-gateway/issues/986)) ([6059d41](https://github.com/inference-gateway/inference-gateway/commit/6059d41a497c6e32a6e51dfc9becdc9e2422733f)), references [schemas#361](https://github.com/schemas/issues/361)
+
 ## [0.70.0](https://github.com/inference-gateway/inference-gateway/compare/v0.69.1...v0.70.0) (2026-12-05)
 
 ### ✨ Features
