@@ -2,16 +2,16 @@
 FROM mcr.microsoft.com/devcontainers/go:2-1.27-bookworm AS base
 
 ENV TASK_VERSION=v3.53.1 \
-    CTLPTL_VERSION=0.9.5 \
+    CTLPTL_VERSION=0.9.6 \
     K3D_VERSION=v5.9.0 \
-    KUBECTL_VERSION=v1.37.0 \
-    HELM_VERSION=v4.2.4 \
-    GORELEASER_VERSION=v2.18.1 \
+    KUBECTL_VERSION=v1.37.2 \
+    HELM_VERSION=v4.3.2 \
+    GORELEASER_VERSION=v2.20.1 \
     GOLANGCI_LINT_VERSION=v2.15.0 \
-    GITHUB_CLI_VERSION=2.100.0 \
+    GITHUB_CLI_VERSION=2.106.0 \
     NODE_VERSION=lts \
     SEMANTIC_RELEASE_VERSION=v25.0.9 \
-    INFERENCE_GATEWAY_CLI=v0.189.2
+    INFERENCE_GATEWAY_CLI=v0.270.1
 
 # Determine architecture once and store as build arg
 RUN architecture=$(uname -m) && \
@@ -83,7 +83,7 @@ RUN npm install -g \
     conventional-changelog-cli \
     conventional-changelog-conventionalcommits
 
-RUN npm install -g prettier@3.9.6
+RUN npm install -g prettier@3.9.10
 
 # Development stage with all tools
 FROM base AS development

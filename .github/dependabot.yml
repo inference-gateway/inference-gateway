@@ -35,7 +35,7 @@ updates:
     ignore:
       - dependency-name: golang
         versions:
-          - '>1.27.3'
+          - '>1.27.4'
       - dependency-name: ubuntu
         versions:
           - '>24.04'

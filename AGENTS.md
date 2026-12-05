@@ -21,7 +21,7 @@ Everyday tasks go through `Taskfile.yml`:
 - `task benchmark:check` — benchmarks + `benchstat` gate against `tests/benchmarks/baseline.txt` (tolerances and `TIME_FILTER`, the benchmarks left out of the sec/op gate, are vars on the task)
 - `task benchmark:baseline` — refresh the baseline - run it on a GitHub-hosted runner (numbers are machine-specific) and commit the file in the same PR as an intentional perf change or a new benchmark. The task overwrites the whole `tests/benchmarks/baseline.txt` with one run, so re-add the other runners' blocks by hand before committing. GitHub-hosted runners come with different CPUs (AMD EPYC 7763, 9V74, 9V45). `benchmark:check` always compares allocs/op across CPUs (`benchstat -ignore cpu,/gomaxprocs`), but compares sec/op only against a block whose `cpu:` line matches the runner and prints a notice otherwise. `tests/benchmarks/baseline.txt` therefore keeps blocks per runner CPU, several runs each so benchstat's median does not hinge on one runner instance's speed: replace the blocks of the CPU you measured on and keep the others. The raw `go test` output that CI's `Benchmark` step prints is such a block, so recent CI runs on `main` can be pooled per CPU instead
 
-Single test: `go test -v -run TestName ./path/to/pkg`. The pinned toolchain (Go 1.27.3, golangci-lint, mockgen) is declared in `.flox/env/manifest.toml` - `flox activate` brings it in. Spectral is not pinned there - `task openapi:lint` pulls it through `npx`.
+Single test: `go test -v -run TestName ./path/to/pkg`. The pinned toolchain (Go 1.27.4, golangci-lint, mockgen) is declared in `.flox/env/manifest.toml` - `flox activate` brings it in. Spectral is not pinned there - `task openapi:lint` pulls it through `npx`.
 
 ## Code generation
 

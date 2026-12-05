@@ -1,4 +1,4 @@
-FROM golang:1.27.3-alpine
+FROM golang:1.27.4-alpine
 WORKDIR /app
 COPY . /app
 RUN apk add --no-cache curl
