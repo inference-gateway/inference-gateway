@@ -26,6 +26,7 @@ import (
 	inprocess "github.com/inference-gateway/inference-gateway/internal/platform/inprocess"
 	logger "github.com/inference-gateway/inference-gateway/internal/platform/logger"
 	otel "github.com/inference-gateway/inference-gateway/internal/platform/otel"
+	stt "github.com/inference-gateway/inference-gateway/internal/stt"
 	tts "github.com/inference-gateway/inference-gateway/internal/tts"
 	client "github.com/inference-gateway/inference-gateway/providers/client"
 	registry "github.com/inference-gateway/inference-gateway/providers/registry"
@@ -322,13 +323,23 @@ func main() {
 		go localTTS.Warmup(context.Background())
 	}
 
+	var localSTT *stt.Engine
+	if cfg.TranscriptionsEnabled {
+		home, homeErr := os.UserHomeDir()
+		if homeErr != nil {
+			appLogger.Warn("transcriptions: cannot resolve home dir; the whisper cache paths resolve relative to the working directory (.infer/bin/tools, .infer/models/whisper)", "error", homeErr.Error())
+		}
+		localSTT = stt.NewEngine(appLogger, home, true)
+		go localSTT.Warmup(context.Background())
+	}
+
 	var a2aHandler *api.A2AHandler
 	if a2aRegistry != nil {
 		a2aHandler = api.NewA2AHandler(cfg, appLogger, a2aRegistry, telemetryImpl, version)
 	}
 
 	mcp.GatewayInfo.Version = version
-	api := api.NewRouter(cfg, appLogger, providerRegistry, httpClient, mcpClient, mcpAgent, telemetryImpl, selector, localTTS)
+	api := api.NewRouter(cfg, appLogger, providerRegistry, httpClient, mcpClient, mcpAgent, telemetryImpl, selector, localTTS, localSTT)
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET "+middlewares.HealthPath, api.HealthcheckHandler)
 	mux.HandleFunc("GET "+middlewares.MCPProtectedResourcePath, api.MCPProtectedResourceMetadataHandler)
@@ -352,6 +363,7 @@ func main() {
 	mux.HandleFunc("POST /v1/images/generations", api.ImagesHandler)
 	mux.HandleFunc("POST /v1/images/edits", api.ImagesEditsHandler)
 	mux.HandleFunc("POST /v1/audio/speech", api.SpeechHandler)
+	mux.HandleFunc("POST /v1/audio/transcriptions", api.TranscriptionsHandler)
 	mux.HandleFunc("POST /v1/audio/sfx", api.SFXHandler)
 	mux.HandleFunc("POST /v1/audio/music", api.MusicHandler)
 	mux.HandleFunc("POST /v1/videos", api.VideosHandler)

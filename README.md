@@ -173,6 +173,7 @@ For streaming the tokens simply add to the request body `stream: true`.
 | `POST /v1/images/generations`                   | [OpenAI Images API](https://platform.openai.com/docs/api-reference/images/create) - generate images. Opt-in via `IMAGES_ENABLED=true` (OpenAI provider only)                                                                                                                                                                                                         |
 | `POST /v1/images/edits`                         | Edit an image with an optional mask, `multipart/form-data`. Opt-in via `IMAGES_ENABLED=true`                                                                                                                                                                                                                                                                         |
 | `POST /v1/audio/speech`                         | [OpenAI Audio Speech API](https://platform.openai.com/docs/api-reference/audio/createSpeech) - generate speech audio from text. Opt-in via `AUDIO_ENABLED=true` (OpenAI and ElevenLabs providers, or the built-in `local/qwen3-tts` engine - llama.cpp speech is a work in progress and not supported yet)                                                           |
+| `POST /v1/audio/transcriptions`                 | [OpenAI Audio Transcriptions API](https://platform.openai.com/docs/api-reference/audio/createTranscription) - transcribe audio into text (`json`, `text`, `srt`, `vtt` or `verbose_json` with word timestamps). Opt-in via `TRANSCRIPTIONS_ENABLED=true` (the built-in `local/whisper-tiny` engine only)                                                             |
 | `POST /v1/audio/sfx`                            | Generate a sound effect from a text prompt, or score a video (an https URL or a base64 data URI) with the sound it shows, raw audio out. Gateway extension with no OpenAI counterpart. Opt-in via `AUDIO_ENABLED=true` (ElevenLabs and Mirelo providers)                                                                                                             |
 | `POST /v1/audio/music`                          | Compose a music clip from a text prompt, JSON in and raw audio out. Gateway extension with no OpenAI counterpart. Opt-in via `AUDIO_ENABLED=true` (ElevenLabs provider only)                                                                                                                                                                                         |
 | `POST /v1/videos`                               | [OpenAI Videos API](https://platform.openai.com/docs/api-reference/videos/create) - create a video generation job, `multipart/form-data`. Opt-in via `VIDEOS_ENABLED=true` (ElevenLabs and Mirelo providers, or the built-in `local/musetalk` lip-sync engine)                                                                                                       |
@@ -251,12 +252,26 @@ curl -X POST http://localhost:8080/v1/audio/speech \
   }' -o speech.wav
 ```
 
+Local transcription without any provider - the reserved `local/whisper-tiny`
+model is transcribed by the gateway itself via whisper.cpp's `whisper-cli`. With
+`TRANSCRIPTIONS_ENABLED=true` the binary and the GGML model are fetched in the
+background at startup into the shared `~/.infer` cache (`~/.infer/bin/tools`,
+`~/.infer/models/whisper`), both pinned to a sha256 in the gateway source -
+requests answer `503` with `Retry-After` until they are ready. It reads flac,
+mp3, ogg and wav:
+
+```bash
+curl -X POST http://localhost:8080/v1/audio/transcriptions \
+  -F file=@speech.wav \
+  -F model=local/whisper-tiny
+```
+
 > **Containers**: the published image runs as the distroless `nonroot` user
-> (uid/gid `65532`) with `HOME=/home/nonroot`. The local TTS and lip-sync
-> caches (`~/.infer`) need that `HOME` to be writable when `AUDIO_ENABLED` or
-> `VIDEOS_ENABLED` is on. With `readOnlyRootFilesystem`, mount a volume such as
-> an `emptyDir` at `/home/nonroot` (or point `HOME` at a writable path owned by
-> uid `65532`).
+> (uid/gid `65532`) with `HOME=/home/nonroot`. The local TTS, transcription
+> and lip-sync caches (`~/.infer`) need that `HOME` to be writable when
+> `AUDIO_ENABLED`, `TRANSCRIPTIONS_ENABLED` or `VIDEOS_ENABLED` is on. With
+> `readOnlyRootFilesystem`, mount a volume such as an `emptyDir` at
+> `/home/nonroot` (or point `HOME` at a writable path owned by uid `65532`).
 
 ## Installation
 
