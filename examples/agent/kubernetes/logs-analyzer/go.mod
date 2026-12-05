@@ -1,6 +1,6 @@
 module github.com/youraccount/yourrepo
 
-go 1.27.3
+go 1.27.4
 
 require (
 	github.com/inference-gateway/sdk v1.16.3
