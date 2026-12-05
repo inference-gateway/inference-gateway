@@ -26,6 +26,11 @@ import (
 // path, runtime lookups (absolute URLs pointing at the server) as-is.
 func newContextWindowRouter(t testing.TB, server *httptest.Server, providerCfg map[types.Provider]*registry.ProviderConfig) http.Handler {
 	t.Helper()
+	return newContextWindowRouterWithConfig(t, server, providerCfg, func(*config.Config) {})
+}
+
+func newContextWindowRouterWithConfig(t testing.TB, server *httptest.Server, providerCfg map[types.Provider]*registry.ProviderConfig, adjust func(*config.Config)) http.Handler {
+	t.Helper()
 
 	ctrl := gomock.NewController(t)
 	t.Cleanup(ctrl.Finish)
@@ -54,6 +59,7 @@ func newContextWindowRouter(t testing.TB, server *httptest.Server, providerCfg m
 		},
 		Providers: providerCfg,
 	}
+	adjust(&cfg)
 	router := api.NewRouter(cfg, log, reg, mockClient, nil, nil, nil, nil, nil, nil)
 
 	r := http.NewServeMux()

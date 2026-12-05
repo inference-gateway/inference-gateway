@@ -17,6 +17,12 @@ import (
 	types "github.com/inference-gateway/inference-gateway/providers/types"
 )
 
+// Modalities describes what the engine consumes and produces, listed on GET /v1/models.
+var Modalities = types.ModelModalities{
+	Input:  []types.Modality{types.ModalityAudio, types.ModalityImage},
+	Output: []types.Modality{types.ModalityVideo},
+}
+
 const (
 	// ReservedModelID is the gateway model id routed to the built-in local
 	// engine instead of a provider.

@@ -2,6 +2,7 @@ package api
 
 import (
 	"net/http"
+	"time"
 
 	middlewares "github.com/inference-gateway/inference-gateway/api/middlewares"
 	config "github.com/inference-gateway/inference-gateway/config"
@@ -33,6 +34,7 @@ type RouterImpl struct {
 	proxyTransport    http.RoundTripper
 	proxyTransportErr error
 	elevenlabsVoices  speech.VoiceLibrary
+	startedAt         int64
 }
 
 func NewRouter(
@@ -63,6 +65,7 @@ func NewRouter(
 		lipsync:           lipsync.NewEngine(logger),
 		proxyTransport:    proxyTransport,
 		proxyTransportErr: proxyTransportErr,
+		startedAt:         time.Now().Unix(),
 	}
 }
 

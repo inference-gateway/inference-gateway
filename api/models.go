@@ -11,36 +11,86 @@ import (
 	"sync"
 
 	middlewares "github.com/inference-gateway/inference-gateway/api/middlewares"
+	lipsync "github.com/inference-gateway/inference-gateway/internal/lipsync"
+	stt "github.com/inference-gateway/inference-gateway/internal/stt"
+	tts "github.com/inference-gateway/inference-gateway/internal/tts"
 	routing "github.com/inference-gateway/inference-gateway/providers/routing"
 	types "github.com/inference-gateway/inference-gateway/providers/types"
 )
 
-// parseIncludeParam splits the comma-separated include value into de-duplicated
-// metadata keys in first-seen order. An unrecognized key is rejected so typos fail
-// loudly. Keys are checked against the generated ListModelsParamsInclude enum,
-// which keeps the accepted set in sync with openapi.yaml.
-func parseIncludeParam(raw string) ([]string, error) {
+// localOwner is the owned_by of the gateway's built-in engines.
+const localOwner = "inference-gateway"
+
+// supportedModalities names the accepted filter values in the 400 message.
+var supportedModalities = []types.Modality{types.ModalityAudio, types.ModalityDecisions, types.ModalityImage, types.ModalityText, types.ModalityVideo}
+
+// parseListParam splits a comma-separated query value into de-duplicated values
+// in first-seen order. An unrecognized value is rejected so typos fail loudly.
+func parseListParam[T ~string](name, raw string, valid func(T) bool, supported []T) ([]T, error) {
 	if strings.TrimSpace(raw) == "" {
 		return nil, nil
 	}
 
-	seen := make(map[string]struct{})
-	keys := make([]string, 0)
+	seen := make(map[T]struct{})
+	values := make([]T, 0)
 	for _, part := range strings.Split(raw, ",") {
-		key := strings.TrimSpace(part)
-		if key == "" {
+		value := T(strings.TrimSpace(part))
+		if value == "" {
 			continue
 		}
-		if !types.ListModelsParamsInclude(key).Valid() {
-			return nil, fmt.Errorf("unknown include value %q", key)
+		if !valid(value) {
+			return nil, fmt.Errorf("unknown %s value %q, supported: %v", name, string(value), supported)
 		}
-		if _, dup := seen[key]; dup {
+		if _, dup := seen[value]; dup {
 			continue
 		}
-		seen[key] = struct{}{}
-		keys = append(keys, key)
+		seen[value] = struct{}{}
+		values = append(values, value)
 	}
-	return keys, nil
+	return values, nil
+}
+
+// parseIncludeParam parses ?include= against the generated ListModelsParamsInclude
+// enum, which keeps the accepted set in sync with openapi.yaml.
+func parseIncludeParam(raw string) ([]string, error) {
+	keys, err := parseListParam("include", raw, types.ListModelsParamsInclude.Valid, []types.ListModelsParamsInclude{
+		types.ListModelsParamsIncludeContextWindow, types.ListModelsParamsIncludeDeprecated, types.ListModelsParamsIncludeModalities, types.ListModelsParamsIncludePricing,
+	})
+	if err != nil {
+		return nil, err
+	}
+	include := make([]string, len(keys))
+	for i, key := range keys {
+		include[i] = string(key)
+	}
+	return include, nil
+}
+
+// parseModalitiesParam parses ?input_modalities= or ?output_modalities= against
+// the generated Modality enum.
+func parseModalitiesParam(name, raw string) ([]types.Modality, error) {
+	return parseListParam(name, raw, types.Modality.Valid, supportedModalities)
+}
+
+// filterByModalities keeps the models whose modalities contain every requested
+// input and output value. Without a filter every model passes, including those
+// with unknown modalities, which no filter matches.
+func filterByModalities(models []types.Model, input, output []types.Modality) []types.Model {
+	if len(input) == 0 && len(output) == 0 {
+		return models
+	}
+	return slices.DeleteFunc(models, func(m types.Model) bool {
+		return m.Modalities == nil || !containsAll(m.Modalities.Input, input) || !containsAll(m.Modalities.Output, output)
+	})
+}
+
+func containsAll(have, want []types.Modality) bool {
+	for _, w := range want {
+		if !slices.Contains(have, w) {
+			return false
+		}
+	}
+	return true
 }
 
 // includesDeprecated reports whether the request asked to list models the
@@ -115,9 +165,20 @@ func (router *RouterImpl) renderModelsResponse(w http.ResponseWriter, resp types
 // The deprecated key adds no field but lists models the community status table
 // marks as deprecated, which are hidden by default.
 func (router *RouterImpl) ListModelsHandler(w http.ResponseWriter, r *http.Request) {
-	includeKeys, err := parseIncludeParam(r.URL.Query().Get("include"))
+	query := r.URL.Query()
+	includeKeys, err := parseIncludeParam(query.Get("include"))
 	if err != nil {
 		router.logger.Error("invalid include parameter", err)
+		middlewares.WriteJSON(w, http.StatusBadRequest, ErrorResponse{Error: err.Error()})
+		return
+	}
+	inputModalities, err := parseModalitiesParam("input_modalities", query.Get("input_modalities"))
+	if err != nil {
+		middlewares.WriteJSON(w, http.StatusBadRequest, ErrorResponse{Error: err.Error()})
+		return
+	}
+	outputModalities, err := parseModalitiesParam("output_modalities", query.Get("output_modalities"))
+	if err != nil {
 		middlewares.WriteJSON(w, http.StatusBadRequest, ErrorResponse{Error: err.Error()})
 		return
 	}
@@ -125,13 +186,14 @@ func (router *RouterImpl) ListModelsHandler(w http.ResponseWriter, r *http.Reque
 	ctx, cancel := context.WithTimeout(r.Context(), router.cfg.Server.ReadTimeout)
 	defer cancel()
 
-	response, status, msg := router.listModels(ctx, types.Provider(r.URL.Query().Get("provider")))
+	response, status, msg := router.listModels(ctx, types.Provider(query.Get("provider")))
 	if status != http.StatusOK {
 		middlewares.WriteJSON(w, status, ErrorResponse{Error: msg})
 		return
 	}
 
 	response.Data = routing.FilterModels(response.Data, router.cfg.AllowedModels, router.cfg.DisallowedModels, includesDeprecated(includeKeys))
+	response.Data = filterByModalities(response.Data, inputModalities, outputModalities)
 
 	if slices.Contains(includeKeys, string(types.ListModelsParamsIncludeContextWindow)) {
 		router.resolveContextWindows(ctx, response.Data)
@@ -140,13 +202,48 @@ func (router *RouterImpl) ListModelsHandler(w http.ResponseWriter, r *http.Reque
 	router.renderModelsResponse(w, response, includeKeys)
 }
 
-// listModels lists the models of the given provider, or of every configured
-// provider when providerID is empty.
+// listModels lists the models of the given provider, of every configured
+// provider when providerID is empty, or only the built-in engines for local.
 func (router *RouterImpl) listModels(ctx context.Context, providerID types.Provider) (types.ListModelsResponse, int, string) {
-	if providerID == "" {
+	switch providerID {
+	case "":
 		return router.listAllModels(ctx), http.StatusOK, ""
+	case types.Local:
+		local := types.Local
+		return types.ListModelsResponse{Object: "list", Data: router.localModels(), Provider: &local}, http.StatusOK, ""
+	default:
+		return router.listProviderModels(ctx, providerID)
 	}
-	return router.listProviderModels(ctx, providerID)
+}
+
+// localModels lists the built-in engines whose API is enabled as models served
+// by the gateway itself, stamped with the gateway start time.
+func (router *RouterImpl) localModels() []types.Model {
+	engines := []struct {
+		enabled    bool
+		id         string
+		modalities types.ModelModalities
+	}{
+		{router.cfg.TranscriptionsEnabled, stt.ReservedModelID, stt.Modalities},
+		{router.cfg.AudioEnabled, tts.ReservedModelID, tts.Modalities},
+		{router.cfg.VideosEnabled, lipsync.ReservedModelID, lipsync.Modalities},
+	}
+	models := make([]types.Model, 0, len(engines))
+	for _, engine := range engines {
+		if !engine.enabled {
+			continue
+		}
+		modalities := engine.modalities
+		models = append(models, types.Model{
+			ID:         engine.id,
+			Object:     "model",
+			Created:    router.startedAt,
+			OwnedBy:    localOwner,
+			ServedBy:   types.Local,
+			Modalities: &modalities,
+		})
+	}
+	return models
 }
 
 // listProviderModels lists the models of a single provider. On failure it returns
@@ -199,7 +296,7 @@ func (router *RouterImpl) listAllModels(ctx context.Context) types.ListModelsRes
 	wg.Wait()
 	close(ch)
 
-	allModels := make([]types.Model, 0)
+	allModels := router.localModels()
 	for models := range ch {
 		allModels = append(allModels, models...)
 	}
