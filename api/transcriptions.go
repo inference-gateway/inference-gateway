@@ -220,12 +220,12 @@ func writeTranscript(w http.ResponseWriter, req transcriptionRequest, t stt.Tran
 // verboseTranscription is the verbose_json answer, with the segments and the
 // words the request asked to be timed.
 func verboseTranscription(t stt.Transcript, req transcriptionRequest) types.CreateTranscriptionResponseVerboseJSON {
-	verbose := types.CreateTranscriptionResponseVerboseJSON{Language: t.Language, Duration: t.Duration, Text: t.Text}
+	verbose := types.CreateTranscriptionResponseVerboseJSON{Language: t.Language, Duration: float32(t.Duration), Text: t.Text}
 	if req.segments {
 		segments := make([]types.TranscriptionSegment, 0, len(t.Segments))
 		for _, s := range t.Segments {
 			segments = append(segments, types.TranscriptionSegment{
-				ID: s.ID, Start: s.Start, End: s.End, Text: s.Text,
+				ID: s.ID, Start: float32(s.Start), End: float32(s.End), Text: s.Text,
 				Tokens: []int{}, Temperature: req.job.Temperature,
 			})
 		}
@@ -234,7 +234,7 @@ func verboseTranscription(t stt.Transcript, req transcriptionRequest) types.Crea
 	if req.job.Words {
 		words := make([]types.TranscriptionWord, 0, len(t.Words))
 		for _, word := range t.Words {
-			words = append(words, types.TranscriptionWord{Word: word.Word, Start: word.Start, End: word.End})
+			words = append(words, types.TranscriptionWord{Word: word.Word, Start: float32(word.Start), End: float32(word.End)})
 		}
 		verbose.Words = &words
 	}

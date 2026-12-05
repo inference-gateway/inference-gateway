@@ -982,9 +982,9 @@ paths:
         `text`, `srt` and `vtt` answer with plain text.
 
         The gateway's built-in local engine (`local/whisper-tiny`) transcribes
-        with whisper.cpp and needs no provider. Not every provider implements
-        transcription - requests routed to a provider that does not support
-        it return `400 Bad Request` with an explanatory error message.
+        with whisper.cpp and needs no provider. No provider implements
+        transcription yet - requests for a provider model return
+        `400 Bad Request` with an explanatory error message.
         Streaming and `diarized_json` are not supported.
       summary: Transcribe audio into text
       security:
@@ -3605,7 +3605,10 @@ components:
             ogg.
         model:
           type: string
-          description: Model ID to use for transcription (e.g. `local/whisper-tiny` or `openai/whisper-1`).
+          description: |-
+            Model ID to use for transcription (e.g. `local/whisper-tiny`).
+            Provider models are rejected with `400 Bad Request` until a
+            provider implements transcription.
         language:
           type: string
           description: |-
@@ -3640,11 +3643,11 @@ components:
             x-enum-varnames:
               - TranscriptionTimestampWord
               - TranscriptionTimestampSegment
-          default:
-            - segment
           description: |-
             The timestamp granularities to populate. `response_format` must be
-            `verbose_json` to use them. Word timestamps add latency.
+            `verbose_json` to use them. Segments are populated when unset, and
+            word timestamps add latency. Also accepted as
+            `timestamp_granularities[]`, the name OpenAI's SDKs send.
       required:
         - file
         - model
@@ -3668,7 +3671,6 @@ components:
           description: The language of the input audio.
         duration:
           type: number
-          format: double
           description: The duration of the input audio in seconds.
         text:
           type: string
@@ -3696,11 +3698,11 @@ components:
           description: The text content of the word.
         start:
           type: number
-          format: double
+          format: float
           description: Start time of the word in seconds.
         end:
           type: number
-          format: double
+          format: float
           description: End time of the word in seconds.
       required:
         - word
@@ -3718,11 +3720,11 @@ components:
           description: Seek offset of the segment.
         start:
           type: number
-          format: double
+          format: float
           description: Start time of the segment in seconds.
         end:
           type: number
-          format: double
+          format: float
           description: End time of the segment in seconds.
         text:
           type: string

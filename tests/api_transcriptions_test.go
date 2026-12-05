@@ -141,7 +141,7 @@ func TestTranscriptionsHandler_Formats(t *testing.T) {
 		var verbose types.CreateTranscriptionResponseVerboseJSON
 		require.NoError(t, json.Unmarshal(w.Body.Bytes(), &verbose))
 		assert.Equal(t, "en", verbose.Language)
-		assert.Equal(t, 1.5, verbose.Duration)
+		assert.Equal(t, float32(1.5), verbose.Duration)
 		require.NotNil(t, verbose.Words)
 		assert.Equal(t, []types.TranscriptionWord{{Word: "Hello", Start: 0, End: 0.5}, {Word: "world.", Start: 0.5, End: 1.4}}, *verbose.Words)
 		require.NotNil(t, verbose.Segments)

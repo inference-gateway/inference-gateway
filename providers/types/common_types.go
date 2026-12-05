@@ -2310,7 +2310,9 @@ type CreateTranscriptionRequest struct {
 	// Supplying it improves accuracy and latency. Detected when unset.
 	Language *string `json:"language,omitempty"`
 
-	// Model Model ID to use for transcription (e.g. `local/whisper-tiny` or `openai/whisper-1`).
+	// Model Model ID to use for transcription (e.g. `local/whisper-tiny`).
+	// Provider models are rejected with `400 Bad Request` until a
+	// provider implements transcription.
 	Model string `json:"model"`
 
 	// Prompt An optional text to guide the model's style or continue a previous audio segment. It should match the audio language.
@@ -2323,7 +2325,9 @@ type CreateTranscriptionRequest struct {
 	Temperature *float32 `json:"temperature,omitempty"`
 
 	// TimestampGranularities The timestamp granularities to populate. `response_format` must be
-	// `verbose_json` to use them. Word timestamps add latency.
+	// `verbose_json` to use them. Segments are populated when unset, and
+	// word timestamps add latency. Also accepted as
+	// `timestamp_granularities[]`, the name OpenAI's SDKs send.
 	TimestampGranularities *[]CreateTranscriptionRequestTimestampGranularities `json:"timestamp_granularities,omitempty"`
 }
 
@@ -2343,7 +2347,7 @@ type CreateTranscriptionResponseJSON struct {
 // the timestamps asked for in `timestamp_granularities`.
 type CreateTranscriptionResponseVerboseJSON struct {
 	// Duration The duration of the input audio in seconds.
-	Duration float64 `json:"duration"`
+	Duration float32 `json:"duration"`
 
 	// Language The language of the input audio.
 	Language string `json:"language"`
@@ -3729,7 +3733,7 @@ type TranscriptionSegment struct {
 	CompressionRatio float32 `json:"compression_ratio"`
 
 	// End End time of the segment in seconds.
-	End float64 `json:"end"`
+	End float32 `json:"end"`
 
 	// ID Unique identifier of the segment.
 	ID int `json:"id"`
@@ -3741,7 +3745,7 @@ type TranscriptionSegment struct {
 	Seek int `json:"seek"`
 
 	// Start Start time of the segment in seconds.
-	Start float64 `json:"start"`
+	Start float32 `json:"start"`
 
 	// Temperature Temperature parameter used for generating the segment.
 	Temperature float32 `json:"temperature"`
@@ -3756,10 +3760,10 @@ type TranscriptionSegment struct {
 // TranscriptionWord One transcribed word and when it is spoken.
 type TranscriptionWord struct {
 	// End End time of the word in seconds.
-	End float64 `json:"end"`
+	End float32 `json:"end"`
 
 	// Start Start time of the word in seconds.
-	Start float64 `json:"start"`
+	Start float32 `json:"start"`
 
 	// Word The text content of the word.
 	Word string `json:"word"`
