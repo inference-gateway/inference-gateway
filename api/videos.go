@@ -44,7 +44,43 @@ const (
 	// videoJobIDHint explains how to route a per-job Videos request.
 	videoJobIDHint = "Please specify a provider using the ?provider= query parameter or pass the video id returned by POST /v1/videos (e.g., elevenlabs" +
 		videoJobIDSeparator + "gen_abc123)."
+
+	// videoProviderUnknownMessage answers a video id that names no provider.
+	videoProviderUnknownMessage = "Unable to determine provider for this video id. " + videoJobIDHint
+
+	// videoIDRequiredMessage answers a video id that carries no upstream job id.
+	videoIDRequiredMessage = "The video id is required."
 )
+
+// videoID is the id the gateway hands clients for a video job: the provider
+// holding it (types.Local for the built-in engine) and that provider's own job
+// id. The gateway keeps no job state, so the id is what routes follow-up calls.
+type videoID struct {
+	provider types.Provider
+	job      string
+}
+
+// String renders the id clients see, e.g. "elevenlabs:abc123".
+func (id videoID) String() string {
+	return string(id.provider) + videoJobIDSeparator + id.job
+}
+
+// parseVideoID splits a client's video id at its first separator. The prefix
+// becomes the provider when it is local or a registered provider - any other
+// prefix stays part of the upstream job id, which is sent back verbatim.
+func parseVideoID(raw string) videoID {
+	prefix, job, found := strings.Cut(raw, videoJobIDSeparator)
+	if !found {
+		return videoID{job: raw}
+	}
+	if types.Provider(prefix) == types.Local {
+		return videoID{provider: types.Local, job: job}
+	}
+	if provider := types.Provider(strings.ToLower(prefix)); registry.Registry[provider] != nil {
+		return videoID{provider: provider, job: job}
+	}
+	return videoID{job: raw}
+}
 
 // videoJobMapper maps a provider's job payload onto the schema's VideoJob and
 // returns the URL the rendered video can be downloaded from, empty while the
@@ -146,7 +182,7 @@ func (router *RouterImpl) VideosHandler(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	job.ID = string(providerID) + videoJobIDSeparator + job.ID
+	job.ID = videoID{provider: providerID, job: job.ID}.String()
 	middlewares.WriteJSON(w, http.StatusOK, job)
 }
 
@@ -175,12 +211,13 @@ func (router *RouterImpl) videoAsset(w http.ResponseWriter, r *http.Request, pro
 // id (or named by ?provider=) and the upstream payload is mapped back onto a
 // VideoJob.
 func (router *RouterImpl) RetrieveVideoHandler(w http.ResponseWriter, r *http.Request) {
-	if id, local := strings.CutPrefix(r.PathValue("video_id"), localVideoIDPrefix); local {
-		router.serveLocalVideoJob(w, id)
+	id := parseVideoID(r.PathValue("video_id"))
+	if id.provider == types.Local {
+		router.serveLocalVideoJob(w, id.job)
 		return
 	}
 
-	job, _, _, ok := router.retrieveVideoJob(w, r)
+	job, _, ok := router.retrieveVideoJob(w, r, id)
 	if !ok {
 		return
 	}
@@ -194,18 +231,19 @@ func (router *RouterImpl) RetrieveVideoHandler(w http.ResponseWriter, r *http.Re
 // the download URL it carries. A job that is still queued, in progress or failed
 // has no bytes to serve and returns 404, as the schema requires.
 func (router *RouterImpl) DownloadVideoContentHandler(w http.ResponseWriter, r *http.Request) {
-	if id, local := strings.CutPrefix(r.PathValue("video_id"), localVideoIDPrefix); local {
-		router.serveLocalVideoContent(w, r, id)
+	id := parseVideoID(r.PathValue("video_id"))
+	if id.provider == types.Local {
+		router.serveLocalVideoContent(w, r, id.job)
 		return
 	}
 
-	job, downloadURL, videoID, ok := router.retrieveVideoJob(w, r)
+	job, downloadURL, ok := router.retrieveVideoJob(w, r, id)
 	if !ok {
 		return
 	}
 
 	if job.Status != types.VideoJobStatusCompleted || downloadURL == "" {
-		router.logger.Warn("rendered video not available", "video_id", videoID, "status", job.Status)
+		router.logger.Warn("rendered video not available", "video_id", id.job, "status", job.Status)
 		middlewares.WriteJSON(w, http.StatusNotFound, ErrorResponse{Error: videoNotReadyMessage})
 		return
 	}
@@ -213,73 +251,64 @@ func (router *RouterImpl) DownloadVideoContentHandler(w http.ResponseWriter, r *
 	router.streamDownload(w, r, downloadURL, videoMedia, "")
 }
 
-// retrieveVideoJob resolves the provider and upstream id from a "provider:job_id"
-// video id, fetches that job and re-prefixes its id so clients can route follow-up
-// calls. It also returns the upstream id for logging. Failures are already written
-// to w and reported by a false ok.
-func (router *RouterImpl) retrieveVideoJob(w http.ResponseWriter, r *http.Request) (types.VideoJob, string, string, bool) {
+// retrieveVideoJob fetches the provider job a parsed video id names and
+// re-prefixes its id so clients can route follow-up calls. Failures are already
+// written to w and reported by a false ok.
+func (router *RouterImpl) retrieveVideoJob(w http.ResponseWriter, r *http.Request, id videoID) (types.VideoJob, string, bool) {
 	if !router.videosEnabled(w) {
-		return types.VideoJob{}, "", "", false
+		return types.VideoJob{}, "", false
 	}
 
-	providerID, videoID, msg := router.resolveVideoJobID(r, r.PathValue("video_id"))
+	id, msg := router.resolveVideoJobID(r, id)
 	if msg != "" {
 		middlewares.WriteJSON(w, http.StatusBadRequest, ErrorResponse{Error: msg})
-		return types.VideoJob{}, "", "", false
+		return types.VideoJob{}, "", false
 	}
 
-	provider, msg, err := router.buildProvider(providerID)
+	provider, msg, err := router.buildProvider(id.provider)
 	if err != nil {
 		middlewares.WriteJSON(w, http.StatusBadRequest, ErrorResponse{Error: msg})
-		return types.VideoJob{}, "", "", false
+		return types.VideoJob{}, "", false
 	}
 
 	endpoint, msg := router.providerEndpoint(provider, func(e types.Endpoints) *string { return e.VideosRetrieve }, videosAPIName, videosNotSupportedMessage)
 	if msg != "" {
 		middlewares.WriteJSON(w, http.StatusBadRequest, ErrorResponse{Error: msg})
-		return types.VideoJob{}, "", "", false
+		return types.VideoJob{}, "", false
 	}
 
-	job, downloadURL, ok := router.videoJob(w, r, provider, providerID, "", upstreamRequest{
+	job, downloadURL, ok := router.videoJob(w, r, provider, id.provider, "", upstreamRequest{
 		method:       http.MethodGet,
-		endpointPath: strings.ReplaceAll(endpoint, generationIDPlaceholder, url.PathEscape(videoID)),
+		endpointPath: strings.ReplaceAll(endpoint, generationIDPlaceholder, url.PathEscape(id.job)),
 		accept:       contentTypeJSON,
 	})
 	if !ok {
-		return types.VideoJob{}, "", "", false
+		return types.VideoJob{}, "", false
 	}
 
-	job.ID = string(providerID) + videoJobIDSeparator + job.ID
-	return job, downloadURL, videoID, true
+	job.ID = videoID{provider: id.provider, job: job.ID}.String()
+	return job, downloadURL, true
 }
 
-// resolveVideoJobID splits the gateway's "provider:job_id" video id into the
-// provider and the upstream id that must be sent back verbatim. An explicit
-// ?provider= wins over the prefix, mirroring model routing - the prefix is
-// stripped either way. It returns the client-facing message ("" on success) when
-// neither names a provider.
-func (router *RouterImpl) resolveVideoJobID(r *http.Request, videoID string) (types.Provider, string, string) {
-	providerID := types.Provider(r.URL.Query().Get("provider"))
-
-	if prefix, rest, found := strings.Cut(videoID, videoJobIDSeparator); found {
-		if detected := types.Provider(strings.ToLower(prefix)); registry.Registry[detected] != nil {
-			videoID = rest
-			if providerID == "" {
-				providerID = detected
-			}
-		}
+// resolveVideoJobID settles the provider a parsed video id routes to. An
+// explicit ?provider= wins over the prefix, mirroring model routing - the
+// prefix is stripped either way. It returns the client-facing message ("" on
+// success) when neither names a provider or no upstream job id is left.
+func (router *RouterImpl) resolveVideoJobID(r *http.Request, id videoID) (videoID, string) {
+	if provider := types.Provider(r.URL.Query().Get("provider")); provider != "" {
+		id.provider = provider
 	}
 
-	if providerID == "" {
-		router.logger.Error("unable to determine provider for video job", nil, "video_id", videoID)
-		return "", "", "Unable to determine provider for this video id. " + videoJobIDHint
+	if id.provider == "" {
+		router.logger.Error("unable to determine provider for video job", nil, "video_id", id.job)
+		return videoID{}, videoProviderUnknownMessage
 	}
-	if videoID == "" {
+	if id.job == "" {
 		router.logger.Error("video job request carries no id", nil)
-		return "", "", "The video id is required."
+		return videoID{}, videoIDRequiredMessage
 	}
 
-	return providerID, videoID, ""
+	return id, ""
 }
 
 // videoJob sends req to the provider and maps the payload onto a VideoJob,
@@ -322,10 +351,6 @@ func (router *RouterImpl) videoJob(w http.ResponseWriter, r *http.Request, provi
 
 // Local video constants.
 const (
-	// localVideoIDPrefix marks the video id of a render the built-in engine
-	// holds, where a provider's id carries the provider.
-	localVideoIDPrefix = "local" + videoJobIDSeparator
-
 	videoFormFieldReference = "input_reference"
 	videoFormFieldAudio     = "audio"
 
@@ -381,7 +406,7 @@ func (router *RouterImpl) serveLocalVideo(w http.ResponseWriter, model string, f
 		return
 	}
 
-	job.ID = localVideoIDPrefix + job.ID
+	job.ID = videoID{provider: types.Local, job: job.ID}.String()
 	middlewares.WriteJSON(w, http.StatusOK, job)
 }
 
@@ -397,7 +422,7 @@ func (router *RouterImpl) localVideo(w http.ResponseWriter, id string) (types.Vi
 		middlewares.WriteJSON(w, http.StatusNotFound, ErrorResponse{Error: "Unknown local video id. Local renders are kept in memory, so a gateway restart forgets them."})
 		return types.VideoJob{}, "", false
 	}
-	job.ID = localVideoIDPrefix + job.ID
+	job.ID = videoID{provider: types.Local, job: job.ID}.String()
 	return job, clip, true
 }
 
