@@ -15,10 +15,25 @@ import (
 )
 
 // Response bodies up to maxLoggedBodySize are debug-logged, and pretty-printed
-// when they are JSON of at most maxPrettyPrintedBodySize.
+// when they are JSON of at most maxPrettyPrintedBodySize. Request previews are
+// cut at maxRequestPreviewSize.
 const (
 	maxLoggedBodySize        = 4096
 	maxPrettyPrintedBodySize = 2048
+	maxRequestPreviewSize    = 1024
+)
+
+const (
+	contentTypeJSON         = "application/json"
+	contentTypeEventStream  = "text/event-stream"
+	transferEncodingChunked = "chunked"
+	contentEncodingGzip     = "gzip"
+)
+
+const (
+	truncatedPreviewSuffix = "... (truncated)"
+	bodyTooLargeNote       = "... (response too large for logging)"
+	gzipUndecodableFormat  = "... (gzip body could not be decompressed: %v)"
 )
 
 // DevRequestModifier implements request modification for development
@@ -89,15 +104,19 @@ func (m *DevRequestModifier) truncateWords(text string, maxWords int) string {
 	return strings.Join(words[:maxWords], " ") + "..."
 }
 
+// truncatePreview caps a request preview at maxRequestPreviewSize bytes.
+func truncatePreview(preview string) string {
+	if len(preview) <= maxRequestPreviewSize {
+		return preview
+	}
+	return preview[:maxRequestPreviewSize] + truncatedPreviewSuffix
+}
+
 // createSmartBodyPreview creates an intelligent preview of the request body
 func (m *DevRequestModifier) createSmartBodyPreview(body []byte) string {
 	var chatReq types.CreateChatCompletionRequest
 	if err := json.Unmarshal(body, &chatReq); err != nil {
-		bodyPreview := string(body)
-		if len(bodyPreview) > 1024 {
-			bodyPreview = bodyPreview[:1024] + "... (truncated)"
-		}
-		return bodyPreview
+		return truncatePreview(string(body))
 	}
 
 	return m.truncateChatCompletionRequest(chatReq)
@@ -125,11 +144,7 @@ func (m *DevRequestModifier) truncateChatCompletionRequest(req types.CreateChatC
 
 	truncatedBytes, err := json.Marshal(displayReq)
 	if err != nil {
-		bodyPreview := fmt.Sprintf("%+v", req)
-		if len(bodyPreview) > 1024 {
-			bodyPreview = bodyPreview[:1024] + "... (truncated)"
-		}
-		return bodyPreview
+		return truncatePreview(fmt.Sprintf("%+v", req))
 	}
 
 	preview := string(truncatedBytes)
@@ -149,9 +164,9 @@ func (m *DevResponseModifier) Modify(resp *http.Response) error {
 	contentType := resp.Header.Get("Content-Type")
 	transferEncoding := resp.Header.Get("Transfer-Encoding")
 
-	isStreaming := contentType == "text/event-stream" ||
-		(transferEncoding == "chunked" && contentType != "application/json") ||
-		(resp.ContentLength == -1 && contentType != "application/json")
+	isStreaming := contentType == contentTypeEventStream ||
+		(transferEncoding == transferEncodingChunked && contentType != contentTypeJSON) ||
+		(resp.ContentLength == -1 && contentType != contentTypeJSON)
 
 	if isStreaming {
 		m.logger.Debug("proxy streaming response",
@@ -169,46 +184,51 @@ func (m *DevResponseModifier) Modify(resp *http.Response) error {
 		return err
 	}
 
-	originalBody := bytes.NewBuffer(body)
+	m.logger.Debug("proxy response",
+		"status", resp.Status,
+		"content_length", len(body),
+		"content_type", contentType,
+		"body", loggableBody(resp.Header, body),
+	)
 
-	if len(body) <= maxLoggedBodySize {
-		var logBody []byte
-		if resp.Header.Get("Content-Encoding") == "gzip" {
-			reader, err := gzip.NewReader(bytes.NewReader(body))
-			if err == nil {
-				defer reader.Close()
-				if uncompressed, err := io.ReadAll(reader); err == nil {
-					logBody = uncompressed
-				}
-			}
-		} else {
-			logBody = body
-		}
-
-		var prettyJSON bytes.Buffer
-		if len(logBody) <= maxPrettyPrintedBodySize && json.Valid(logBody) {
-			if err := json.Indent(&prettyJSON, logBody, "", "  "); err == nil {
-				logBody = prettyJSON.Bytes()
-			}
-		}
-
-		m.logger.Debug("proxy response",
-			"status", resp.Status,
-			"content_length", len(body),
-			"content_type", resp.Header.Get("Content-Type"),
-			"body", string(logBody),
-		)
-	} else {
-		m.logger.Debug("proxy response",
-			"status", resp.Status,
-			"content_length", len(body),
-			"content_type", resp.Header.Get("Content-Type"),
-			"body", "... (response too large for logging)",
-		)
-	}
-
-	resp.Body = io.NopCloser(originalBody)
-	resp.ContentLength = int64(originalBody.Len())
+	resp.Body = io.NopCloser(bytes.NewReader(body))
+	resp.ContentLength = int64(len(body))
 
 	return nil
+}
+
+// loggableBody renders a response body for the debug log: a placeholder when it
+// is too large, a note when its gzip encoding cannot be decoded, otherwise the
+// decoded text, pretty-printed when it is small JSON.
+func loggableBody(header http.Header, body []byte) string {
+	if len(body) > maxLoggedBodySize {
+		return bodyTooLargeNote
+	}
+	if header.Get("Content-Encoding") == contentEncodingGzip {
+		decoded, err := gunzip(body)
+		if err != nil {
+			return fmt.Sprintf(gzipUndecodableFormat, err)
+		}
+		body = decoded
+	}
+	return prettyPrintJSON(body)
+}
+
+func gunzip(body []byte) ([]byte, error) {
+	reader, err := gzip.NewReader(bytes.NewReader(body))
+	if err != nil {
+		return nil, err
+	}
+	defer reader.Close()
+	return io.ReadAll(reader)
+}
+
+// prettyPrintJSON indents JSON of at most maxPrettyPrintedBodySize and returns
+// anything else unchanged.
+func prettyPrintJSON(body []byte) string {
+	var indented bytes.Buffer
+	if len(body) > maxPrettyPrintedBodySize || json.Indent(&indented, body, "", "  ") != nil {
+		return string(body)
+	}
+	return indented.String()
 }
