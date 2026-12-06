@@ -68,6 +68,28 @@ func (router *RouterImpl) resolveProvider(r *http.Request, model, exampleModel s
 	return "", model, "Unable to determine provider for model. " + hint
 }
 
+// resolveUpstreamOrRespond runs the gateway-wide routing order for handlers using
+// the plain ErrorResponse envelope: resolveProvider (400), modelDenied on the
+// original model (403), then buildProvider (400). It writes the failure itself,
+// which a false ok reports, and returns the model with the provider prefix stripped.
+func (router *RouterImpl) resolveUpstreamOrRespond(w http.ResponseWriter, r *http.Request, model, exampleModel string) (core.IProvider, types.Provider, string, bool) {
+	providerID, strippedModel, msg := router.resolveProvider(r, model, exampleModel)
+	if msg != "" {
+		middlewares.WriteJSON(w, http.StatusBadRequest, ErrorResponse{Error: msg})
+		return nil, "", "", false
+	}
+	if reason := router.modelDenied(model); reason != "" {
+		middlewares.WriteJSON(w, http.StatusForbidden, ErrorResponse{Error: reason})
+		return nil, "", "", false
+	}
+	provider, msg, err := router.buildProvider(providerID)
+	if err != nil {
+		middlewares.WriteJSON(w, http.StatusBadRequest, ErrorResponse{Error: msg})
+		return nil, "", "", false
+	}
+	return provider, providerID, strippedModel, true
+}
+
 // errEncodeRequest marks a rewriteModelField failure that happened while
 // re-encoding (an internal error) rather than while decoding the client body.
 var errEncodeRequest = errors.New("encode request")

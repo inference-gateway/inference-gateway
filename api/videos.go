@@ -94,27 +94,14 @@ func (router *RouterImpl) VideosHandler(w http.ResponseWriter, r *http.Request) 
 	}()
 
 	model := url.Values(form.Value).Get(formFieldModel)
-	originalModel := model
 
 	if strings.HasPrefix(model, tts.ModelPrefix) {
 		router.serveLocalVideo(w, model, form)
 		return
 	}
 
-	providerID, model, msg := router.resolveProvider(r, model, videosExampleModel)
-	if msg != "" {
-		middlewares.WriteJSON(w, http.StatusBadRequest, ErrorResponse{Error: msg})
-		return
-	}
-
-	if reason := router.modelDenied(originalModel); reason != "" {
-		middlewares.WriteJSON(w, http.StatusForbidden, ErrorResponse{Error: reason})
-		return
-	}
-
-	provider, msg, err := router.buildProvider(providerID)
-	if err != nil {
-		middlewares.WriteJSON(w, http.StatusBadRequest, ErrorResponse{Error: msg})
+	provider, providerID, model, ok := router.resolveUpstreamOrRespond(w, r, model, videosExampleModel)
+	if !ok {
 		return
 	}
 

@@ -27,8 +27,8 @@ func (router *RouterImpl) ImagesHandler(w http.ResponseWriter, r *http.Request) 
 	}
 
 	router.proxyJSONBody(w, r, jsonProxy{
-		apiName:      "Images API",
-		exampleModel: "openai/gpt-image-2",
+		apiName:      imagesAPIName,
+		exampleModel: imagesExampleModel,
 		accept:       contentTypeJSON,
 		endpointOf:   func(e types.Endpoints) *string { return e.Images },
 	})
@@ -47,6 +47,9 @@ const (
 
 	// imagesAPIName labels the Images API in logs and errors.
 	imagesAPIName = "Images API"
+
+	// imagesExampleModel is the routing hint used in client-facing Images errors.
+	imagesExampleModel = "openai/gpt-image-2"
 
 	// imageGenerationWindow is how long a provider that renders an image as a
 	// job may take before the request gives up.
@@ -95,27 +98,14 @@ func (router *RouterImpl) handleImagesMultipart(w http.ResponseWriter, r *http.R
 	model := url.Values(form.Value).Get(formFieldModel)
 	originalModel := model
 
-	providerID, model, msg := router.resolveProvider(r, model, "openai/gpt-image-2")
+	provider, providerID, model, ok := router.resolveUpstreamOrRespond(w, r, model, imagesExampleModel)
+	if !ok {
+		return
+	}
+
+	endpoint, msg := router.providerEndpoint(provider, func(e types.Endpoints) *string { return e.ImagesEdits }, imagesAPIName, "")
 	if msg != "" {
 		middlewares.WriteJSON(w, http.StatusBadRequest, ErrorResponse{Error: msg})
-		return
-	}
-
-	if reason := router.modelDenied(originalModel); reason != "" {
-		middlewares.WriteJSON(w, http.StatusForbidden, ErrorResponse{Error: reason})
-		return
-	}
-
-	provider, msg, err := router.buildProvider(providerID)
-	if err != nil {
-		middlewares.WriteJSON(w, http.StatusBadRequest, ErrorResponse{Error: msg})
-		return
-	}
-
-	endpoint := provider.GetEndpoints().ImagesEdits
-	if endpoint == nil || *endpoint == "" {
-		router.logger.Error("images api not supported by provider", nil, "provider", providerID)
-		middlewares.WriteJSON(w, http.StatusBadRequest, ErrorResponse{Error: "The Images API is not supported by this provider yet."})
 		return
 	}
 
@@ -135,7 +125,7 @@ func (router *RouterImpl) handleImagesMultipart(w http.ResponseWriter, r *http.R
 	}()
 
 	if f := router.forwardUpstream(w, r, provider, upstreamRequest{
-		endpointPath: *endpoint,
+		endpointPath: endpoint,
 		body:         pr,
 		contentType:  mw.FormDataContentType(),
 		accept:       contentTypeJSON,

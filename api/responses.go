@@ -10,6 +10,17 @@ import (
 
 	middlewares "github.com/inference-gateway/inference-gateway/api/middlewares"
 	constants "github.com/inference-gateway/inference-gateway/providers/constants"
+	types "github.com/inference-gateway/inference-gateway/providers/types"
+)
+
+// Responses API constants.
+const (
+	// responsesAPIName labels the Responses API in logs and errors.
+	responsesAPIName = "Responses API"
+
+	// responsesNotSupportedMessage points clients of providers without a native
+	// Responses API at /v1/chat/completions.
+	responsesNotSupportedMessage = "The Responses API is not supported by this provider yet. Use /v1/chat/completions instead."
 )
 
 // ResponsesHandler serves the OpenAI-compatible POST /v1/responses. The body is
@@ -53,7 +64,7 @@ func (router *RouterImpl) ResponsesHandler(w http.ResponseWriter, r *http.Reques
 
 	if providerID != constants.OpenaiID {
 		router.logger.Error("responses api not supported by provider", nil, "provider", providerID)
-		middlewares.WriteJSON(w, http.StatusBadRequest, ErrorResponse{Error: "The Responses API is not supported by this provider yet. Use /v1/chat/completions instead."})
+		middlewares.WriteJSON(w, http.StatusBadRequest, ErrorResponse{Error: responsesNotSupportedMessage})
 		return
 	}
 
@@ -63,10 +74,9 @@ func (router *RouterImpl) ResponsesHandler(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	endpoint := provider.GetEndpoints().Responses
-	if endpoint == nil || *endpoint == "" {
-		router.logger.Error("responses api not supported by provider", nil, "provider", providerID)
-		middlewares.WriteJSON(w, http.StatusBadRequest, ErrorResponse{Error: "The Responses API is not supported by this provider yet. Use /v1/chat/completions instead."})
+	endpoint, msg := router.providerEndpoint(provider, func(e types.Endpoints) *string { return e.Responses }, responsesAPIName, responsesNotSupportedMessage)
+	if msg != "" {
+		middlewares.WriteJSON(w, http.StatusBadRequest, ErrorResponse{Error: msg})
 		return
 	}
 
@@ -80,7 +90,7 @@ func (router *RouterImpl) ResponsesHandler(w http.ResponseWriter, r *http.Reques
 
 	isStreaming := req.Stream != nil && *req.Stream
 	if f := router.forwardUpstream(w, r, provider, upstreamRequest{
-		endpointPath: *endpoint,
+		endpointPath: endpoint,
 		body:         bytes.NewReader(body),
 		contentType:  contentTypeJSON,
 		accept:       acceptHeaderFor(isStreaming),
