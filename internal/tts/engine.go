@@ -70,9 +70,6 @@ var SupportedLanguages = []string{"zh", "en", "de", "it", "pt", "es", "ja", "ko"
 
 // BackboneGGUF / MmprojGGUF are the Qwen3-TTS weights (backbone + vision
 // Tower) that llama-tts runs via -m / -mm.
-// ponytail: exact filenames follow llama.cpp repo convention. The CLI's
-// internal/audio/ttsmodel.go selects the same files so the shared cache
-// lines up - keep the two in lockstep.
 const (
 	BackboneGGUF = "Qwen3-TTS-12Hz-1.7B-Base-Q4_K_M.gguf"
 	MmprojGGUF   = "mmproj-Qwen3-TTS-12Hz-1.7B-Base-Q8_0.gguf"
