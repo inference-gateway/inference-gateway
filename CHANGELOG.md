@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.71.2](https://github.com/inference-gateway/inference-gateway/compare/v0.71.1...v0.71.2) (2026-12-06)
+
+### ♻️ Improvements
+
+* **api:** share the provider resolution preamble ([#995](https://github.com/inference-gateway/inference-gateway/issues/995)) ([f45e6df](https://github.com/inference-gateway/inference-gateway/commit/f45e6dfd5c8465eab89fde105005f095079a3216)), closes [#990](https://github.com/inference-gateway/inference-gateway/issues/990)
+* bump oapi-codegen to v2.9.0 ([#997](https://github.com/inference-gateway/inference-gateway/issues/997)) ([a75761f](https://github.com/inference-gateway/inference-gateway/commit/a75761f8cd5ed82fbc313374d122ac517c9314fd)), references [#993](https://github.com/inference-gateway/inference-gateway/issues/993)
+* clean up oapi-codegen configuration comments ([2b363c4](https://github.com/inference-gateway/inference-gateway/commit/2b363c414ec7bed525f3d0d03fb5dd634c1bf138))
+* **proxy:** flatten dev response logging and name literals ([#996](https://github.com/inference-gateway/inference-gateway/issues/996)) ([916ff8d](https://github.com/inference-gateway/inference-gateway/commit/916ff8dbda940b20e0acf86cc443913972ba7edb)), closes [#991](https://github.com/inference-gateway/inference-gateway/issues/991)
+* **tts:** drop stale CLI lockstep ponytail marker ([#994](https://github.com/inference-gateway/inference-gateway/issues/994)) ([6434a1a](https://github.com/inference-gateway/inference-gateway/commit/6434a1ad62b0d3894400054a5fd096b5a94c7df8)), closes [#989](https://github.com/inference-gateway/inference-gateway/issues/989)
+* **videos:** give the gateway video id a value type ([#998](https://github.com/inference-gateway/inference-gateway/issues/998)) ([ec5156a](https://github.com/inference-gateway/inference-gateway/commit/ec5156a6d513c5f0404835ca3be112941b11ff35)), closes [#992](https://github.com/inference-gateway/inference-gateway/issues/992)
+
 ## [0.71.1](https://github.com/inference-gateway/inference-gateway/compare/v0.71.0...v0.71.1) (2026-12-05)
 
 ### 🔧 Miscellaneous
