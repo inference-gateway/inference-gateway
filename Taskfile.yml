@@ -4,6 +4,7 @@ version: '3'
 vars:
   BENCH_CMD: go test -bench=. -run=^$ -benchmem -benchtime=100x -count=20 ./tests/...
   BENCHSTAT: go run golang.org/x/perf/cmd/benchstat@v0.0.0-20260825160852-19be9d8e6c70 -row .fullname
+  OAPI_CODEGEN: go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.9.0
 
 tasks:
   default:
@@ -23,7 +24,7 @@ tasks:
     cmds:
       - go run cmd/generate/main.go -type ProvidersClientConfig -output providers/client/config.go
       - go run cmd/generate/main.go -type ProvidersConstants -output providers/constants/constants.go
-      - go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.8.0 --config=.oapi-codegen.yaml -o providers/types/common_types.go openapi.yaml
+      - '{{.OAPI_CODEGEN}} --config=.oapi-codegen.yaml -o providers/types/common_types.go openapi.yaml'
       - gofmt -r 'interface{} -> any' -w providers/types/common_types.go
       - go run cmd/generate/main.go -type Providers -output providers/transformers
       - go run cmd/generate/main.go -type ProviderRegistry -output providers/registry/registry_data.go
@@ -40,7 +41,7 @@ tasks:
       - go run cmd/generate/main.go -type Env -output examples/guardrails/docker-compose/.env.example
       - go run cmd/generate/main.go -type Env -output examples/routing/docker-compose/.env.example
       - go run cmd/generate/main.go -type MCPWrap -output internal/mcp/mcp-schema.openapi.yaml
-      - go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.8.0 --config=.oapi-codegen.mcp.yaml -o internal/mcp/generated_types.go internal/mcp/mcp-schema.openapi.yaml
+      - '{{.OAPI_CODEGEN}} --config=.oapi-codegen.mcp.yaml -o internal/mcp/generated_types.go internal/mcp/mcp-schema.openapi.yaml'
       - gofmt -r 'interface{} -> any' -w internal/mcp/generated_types.go
       - rm -f internal/mcp/mcp-schema.openapi.yaml
       - go generate ./providers/... ./api/... ./internal/...

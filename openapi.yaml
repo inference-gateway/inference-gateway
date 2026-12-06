@@ -2560,16 +2560,19 @@ components:
             - $ref: '#/components/schemas/ModelModalities'
             - type: 'null'
           description: The input and output modalities of the model (included when `include=modalities`)
+          x-omitempty: true
         context_window:
           oneOf:
             - $ref: '#/components/schemas/ContextWindow'
             - type: 'null'
           description: Context window information for the model (included when `include=context_window`)
+          x-omitempty: true
         pricing:
           oneOf:
             - $ref: '#/components/schemas/Pricing'
             - type: 'null'
           description: Pricing information for the model (included when `include=pricing`)
+          x-omitempty: true
       required:
         - id
         - object
