@@ -214,18 +214,8 @@ func pause(r *http.Request, d time.Duration) bool {
 // audio. Providers without an asset-and-job flow are served by their own
 // scorer.
 func (router *RouterImpl) serveSFXFromVideo(w http.ResponseWriter, r *http.Request, req types.CreateSFXRequest) {
-	providerID, model, msg := router.resolveProvider(r, req.Model, sfxVideoExampleModel)
-	if msg != "" {
-		middlewares.WriteJSON(w, http.StatusBadRequest, ErrorResponse{Error: msg})
-		return
-	}
-	if reason := router.modelDenied(req.Model); reason != "" {
-		middlewares.WriteJSON(w, http.StatusForbidden, ErrorResponse{Error: reason})
-		return
-	}
-	provider, msg, err := router.buildProvider(providerID)
-	if err != nil {
-		middlewares.WriteJSON(w, http.StatusBadRequest, ErrorResponse{Error: msg})
+	provider, providerID, model, ok := router.resolveUpstreamOrRespond(w, r, req.Model, sfxVideoExampleModel)
+	if !ok {
 		return
 	}
 	createPath, msg := router.providerEndpoint(provider, func(e types.Endpoints) *string { return e.SFXVideo }, sfxAPIName, sfxVideoNotSupportedMessage)

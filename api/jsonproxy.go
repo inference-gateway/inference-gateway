@@ -92,20 +92,8 @@ func (router *RouterImpl) proxyJSONBody(w http.ResponseWriter, r *http.Request, 
 	}
 	originalModel := model
 
-	providerID, model, msg := router.resolveProvider(r, model, p.exampleModel)
-	if msg != "" {
-		middlewares.WriteJSON(w, http.StatusBadRequest, ErrorResponse{Error: msg})
-		return
-	}
-
-	if reason := router.modelDenied(originalModel); reason != "" {
-		middlewares.WriteJSON(w, http.StatusForbidden, ErrorResponse{Error: reason})
-		return
-	}
-
-	provider, msg, err := router.buildProvider(providerID)
-	if err != nil {
-		middlewares.WriteJSON(w, http.StatusBadRequest, ErrorResponse{Error: msg})
+	provider, providerID, model, ok := router.resolveUpstreamOrRespond(w, r, model, p.exampleModel)
+	if !ok {
 		return
 	}
 
@@ -130,6 +118,7 @@ func (router *RouterImpl) proxyJSONBody(w http.ResponseWriter, r *http.Request, 
 	}
 
 	path, query := endpoint, ""
+	var err error
 	if translate := p.translators[providerID]; translate != nil {
 		if path, query, body, err = translate(endpoint, model, body); err != nil {
 			router.logger.Error("failed to translate request for provider", err, "api", p.apiName, "provider", providerID)
