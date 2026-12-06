@@ -13,3 +13,6 @@ generate:
 output-options:
   skip-prune: true
   name-normalizer: ToCamelCaseWithInitialisms
+# Pinned so the v2.10.0 default switch to v3 does not change generated types by surprise.
+compatibility:
+  schema-merging-behavior: v2
