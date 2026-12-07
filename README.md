@@ -645,6 +645,11 @@ export TELEMETRY_METRICS_PORT=9464
 curl http://localhost:9464/metrics
 ```
 
+The `/metrics` endpoint has no authentication. It binds to `SERVER_HOST` by
+default, so a loopback-bound gateway keeps its metrics on loopback - set
+`TELEMETRY_METRICS_HOST` (e.g. `0.0.0.0`) to expose it to a scraper on another
+host, only on a network you trust.
+
 ### Enabling Tracing
 
 Alongside `TELEMETRY_ENABLED=true` above, the gateway exports OpenTelemetry traces

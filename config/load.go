@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/url"
 	"os"
 	"strconv"
@@ -84,6 +85,10 @@ func (cfg *Config) Load(lookuper envconfig.Lookuper) (Config, error) {
 		return Config{}, err
 	}
 
+	if cfg.Telemetry != nil && cfg.Telemetry.MetricsHost == "" && cfg.Server != nil {
+		cfg.Telemetry.MetricsHost = cfg.Server.Host
+	}
+
 	if cfg.Providers == nil {
 		cfg.Providers = make(map[types.Provider]*registry.ProviderConfig)
 	}
@@ -120,6 +125,12 @@ func rejectCredentials(env, rawURL string) error {
 		return fmt.Errorf("%s must not carry credentials: it is published without authentication", env)
 	}
 	return nil
+}
+
+// MetricsAddr is the listen address of the Prometheus /metrics server. Load
+// defaults its host to SERVER_HOST - an IPv6 host comes back bracketed.
+func (t *TelemetryConfig) MetricsAddr() string {
+	return net.JoinHostPort(t.MetricsHost, t.MetricsPort)
 }
 
 // String renders the MCP config with the passwords in MCP_SERVERS masked, so
