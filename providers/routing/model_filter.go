@@ -32,6 +32,29 @@ func ModelMatches(set map[string]bool, modelID string) bool {
 	return false
 }
 
+const (
+	// ModelNotAllowedReason is returned for a model outside ALLOWED_MODELS.
+	ModelNotAllowedReason = "Model not allowed. Please check the list of allowed models."
+	// ModelDisallowedReason is returned for a model listed in DISALLOWED_MODELS.
+	ModelDisallowedReason = "Model is disallowed. Please use a different model."
+)
+
+// ModelDenied reports whether model is blocked by ALLOWED_MODELS /
+// DISALLOWED_MODELS, returning the client-facing reason ("" when permitted).
+// ALLOWED_MODELS takes precedence: when it is set, DISALLOWED_MODELS is ignored.
+func ModelDenied(allowedModels, disallowedModels, model string) string {
+	if allowed := ParseModelSet(allowedModels); len(allowed) > 0 {
+		if !ModelMatches(allowed, model) {
+			return ModelNotAllowedReason
+		}
+		return ""
+	}
+	if disallowed := ParseModelSet(disallowedModels); len(disallowed) > 0 && ModelMatches(disallowed, model) {
+		return ModelDisallowedReason
+	}
+	return ""
+}
+
 // FilterModels applies the ALLOWED_MODELS / DISALLOWED_MODELS semantics: a
 // non-empty allow list wins over everything else. Otherwise models the
 // models.dev table marks as deprecated are dropped unless

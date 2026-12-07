@@ -153,3 +153,51 @@ func TestProxyForwardsOnlyAllowListedHeaders(t *testing.T) {
 		})
 	}
 }
+
+func TestProxyRefusedWhenModelPolicyConfigured(t *testing.T) {
+	tests := []struct {
+		name       string
+		allowed    string
+		disallowed string
+	}{
+		{name: "allowed models", allowed: "openai/gpt-4o-mini"},
+		{name: "disallowed models", disallowed: "openai/gpt-4o"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			upstreamHit := false
+			upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				upstreamHit = true
+			}))
+			defer upstream.Close()
+
+			log, err := logger.NewLogger("test")
+			require.NoError(t, err)
+			httpClient, err := client.NewHTTPClient(&client.ClientConfig{}, inprocess.NewListener(), "", "")
+			require.NoError(t, err)
+
+			providerCfg := map[types.Provider]*registry.ProviderConfig{
+				constants.OpenaiID: {ID: constants.OpenaiID, Name: constants.OpenaiDisplayName, URL: upstream.URL, Token: proxyTestToken, AuthType: constants.AuthTypeBearer},
+			}
+			cfg := config.Config{
+				Server:           &config.ServerConfig{ReadTimeout: 5 * time.Second, WriteTimeout: 5 * time.Second},
+				Providers:        providerCfg,
+				AllowedModels:    tt.allowed,
+				DisallowedModels: tt.disallowed,
+			}
+			router := api.NewRouter(cfg, log, registry.NewProviderRegistry(providerCfg, log), httpClient, nil, nil, nil, nil, nil, nil)
+			mux := http.NewServeMux()
+			mux.HandleFunc("/proxy/{provider}/{path...}", router.ProxyHandler)
+
+			w := httptest.NewRecorder()
+			req := httptest.NewRequest(http.MethodPost, "/proxy/openai/chat/completions", strings.NewReader(`{"model":"gpt-4o"}`))
+			req.Header.Set("Content-Type", proxyTestContentType)
+			mux.ServeHTTP(w, req)
+
+			assert.Equal(t, http.StatusForbidden, w.Code)
+			assert.Contains(t, w.Body.String(), "ALLOWED_MODELS")
+			assert.False(t, upstreamHit, "request must not reach the provider")
+		})
+	}
+}

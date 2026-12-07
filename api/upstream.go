@@ -379,18 +379,11 @@ func (router *RouterImpl) readBodyOrRespond(w http.ResponseWriter, r *http.Reque
 // DISALLOWED_MODELS, returning the client-facing reason ("" when permitted).
 // ALLOWED_MODELS takes precedence: when it is set, DISALLOWED_MODELS is ignored.
 func (router *RouterImpl) modelDenied(model string) string {
-	if allowed := routing.ParseModelSet(router.cfg.AllowedModels); len(allowed) > 0 {
-		if !routing.ModelMatches(allowed, model) {
-			router.logger.Error("model not in allowed list", nil, "model", model, "allowed_models", router.cfg.AllowedModels)
-			return "Model not allowed. Please check the list of allowed models."
-		}
-		return ""
+	reason := routing.ModelDenied(router.cfg.AllowedModels, router.cfg.DisallowedModels, model)
+	if reason != "" {
+		router.logger.Error("model denied by policy", nil, "model", model, "allowed_models", router.cfg.AllowedModels, "disallowed_models", router.cfg.DisallowedModels)
 	}
-	if disallowed := routing.ParseModelSet(router.cfg.DisallowedModels); len(disallowed) > 0 && routing.ModelMatches(disallowed, model) {
-		router.logger.Error("model is disallowed", nil, "model", model, "disallowed_models", router.cfg.DisallowedModels)
-		return "Model is disallowed. Please use a different model."
-	}
-	return ""
+	return reason
 }
 
 // downloadURL parses a provider-supplied download URL. It has to be an absolute

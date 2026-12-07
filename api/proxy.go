@@ -22,6 +22,8 @@ import (
 // proxyForwardedHeaders are the only inbound request headers the raw proxy sends
 // upstream. Cookies, forwarding and identity headers and provider-steering headers
 // stay inside the gateway. The provider credential and extra headers are added after.
+const proxyDisabledByModelPolicy = "The raw provider proxy is disabled while ALLOWED_MODELS or DISALLOWED_MODELS is set."
+
 var proxyForwardedHeaders = []string{"Content-Type", "Accept", "Accept-Encoding", "Content-Length", "User-Agent"}
 
 // forwardableHeaders returns a copy of h holding only proxyForwardedHeaders.
@@ -36,6 +38,12 @@ func forwardableHeaders(h http.Header) http.Header {
 }
 
 func (router *RouterImpl) ProxyHandler(w http.ResponseWriter, r *http.Request) {
+	if router.cfg.AllowedModels != "" || router.cfg.DisallowedModels != "" {
+		router.logger.Error("proxy disabled while a model policy is configured", nil, "path", r.URL.Path)
+		middlewares.WriteJSON(w, http.StatusForbidden, ErrorResponse{Error: proxyDisabledByModelPolicy})
+		return
+	}
+
 	provider, msg, err := router.buildProvider(types.Provider(r.PathValue("provider")))
 	if err != nil {
 		middlewares.WriteJSON(w, http.StatusBadRequest, ErrorResponse{Error: msg})

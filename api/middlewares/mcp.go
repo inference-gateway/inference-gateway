@@ -118,6 +118,12 @@ func (m *MCPMiddlewareImpl) Middleware() func(http.Handler) http.Handler {
 			}
 			r = r.WithContext(WithMCPRequest(r.Context(), &originalRequestBody))
 
+			if reason := routing.ModelDenied(m.config.AllowedModels, m.config.DisallowedModels, originalRequestBody.Model); reason != "" {
+				m.logger.Error("model denied by policy", nil, "model", originalRequestBody.Model)
+				WriteJSON(w, http.StatusForbidden, map[string]string{"error": reason})
+				return
+			}
+
 			if !m.mcpClient.IsInitialized() {
 				next.ServeHTTP(w, r)
 				return

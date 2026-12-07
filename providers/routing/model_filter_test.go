@@ -94,3 +94,26 @@ func TestModelMatches(t *testing.T) {
 	assert.False(t, ModelMatches(set, "openai/gpt-3.5"))
 	assert.False(t, ModelMatches(set, ""))
 }
+
+func TestModelDenied(t *testing.T) {
+	tests := []struct {
+		name       string
+		allowed    string
+		disallowed string
+		model      string
+		expected   string
+	}{
+		{name: "no policy", model: "openai/gpt-4o", expected: ""},
+		{name: "allowed match", allowed: "openai/gpt-4o-mini", model: "openai/gpt-4o-mini", expected: ""},
+		{name: "allowed miss", allowed: "openai/gpt-4o-mini", model: "openai/gpt-4o", expected: ModelNotAllowedReason},
+		{name: "allowed wins over disallowed", allowed: "openai/gpt-4o", disallowed: "openai/gpt-4o", model: "openai/gpt-4o", expected: ""},
+		{name: "disallowed match", disallowed: "gpt-4o", model: "openai/GPT-4o", expected: ModelDisallowedReason},
+		{name: "disallowed miss", disallowed: "gpt-4o", model: "openai/gpt-4o-mini", expected: ""},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.expected, ModelDenied(tt.allowed, tt.disallowed, tt.model))
+		})
+	}
+}
