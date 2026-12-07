@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.71.3](https://github.com/inference-gateway/inference-gateway/compare/v0.71.2...v0.71.3) (2026-12-07)
+
+### 🐛 Bug Fixes
+
+* **api:** enforce body size limit on raw proxy and mcp middleware ([#1005](https://github.com/inference-gateway/inference-gateway/issues/1005)) ([3dc6445](https://github.com/inference-gateway/inference-gateway/commit/3dc64453278208ab53dbe19620c86228d7603498)), closes [#1003](https://github.com/inference-gateway/inference-gateway/issues/1003)
+* **api:** enforce the model policy on the raw proxy and the MCP streaming path ([#1006](https://github.com/inference-gateway/inference-gateway/issues/1006)) ([1ff1425](https://github.com/inference-gateway/inference-gateway/commit/1ff1425915387859d6c5cb5b7b8e4add946dcbe2))
+* **telemetry:** bind metrics server to TELEMETRY_METRICS_HOST ([#1000](https://github.com/inference-gateway/inference-gateway/issues/1000)) ([883f587](https://github.com/inference-gateway/inference-gateway/commit/883f5872ec0497baf0ae7eb3152f87ef723639f3)), closes [#999](https://github.com/inference-gateway/inference-gateway/issues/999)
+
+### 👷 CI
+
+* **release:** bump semantic-release to 26.0.1 on node 26 ([#1002](https://github.com/inference-gateway/inference-gateway/issues/1002)) ([597f509](https://github.com/inference-gateway/inference-gateway/commit/597f509f170819167981992a216ec571bebcf43d))
+
+### 🔧 Miscellaneous
+
+* **deps:** bump the gomod group with 8 updates ([#1001](https://github.com/inference-gateway/inference-gateway/issues/1001)) ([e3710cc](https://github.com/inference-gateway/inference-gateway/commit/e3710ccbf7a415643dc1ddae46e1e8f646064d55))
+* **modelsdev:** sync the models.dev metadata table ([#1007](https://github.com/inference-gateway/inference-gateway/issues/1007)) ([d6f68fd](https://github.com/inference-gateway/inference-gateway/commit/d6f68fd43d9b964c9fae576ef598fd138daa575b))
+
 ## [0.71.2](https://github.com/inference-gateway/inference-gateway/compare/v0.71.1...v0.71.2) (2026-12-06)
 
 ### ♻️ Improvements
