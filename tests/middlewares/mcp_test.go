@@ -191,6 +191,33 @@ func TestMCPMiddleware_SkipConditions(t *testing.T) {
 	}
 }
 
+func TestMCPMiddleware_RejectsBodyOverLimit(t *testing.T) {
+	const bodyLimit = 64
+
+	ctrl, mockRegistry, mockClient, mockMCPClient, mockLogger, _ := createMockDependencies(t)
+	defer ctrl.Finish()
+	mockLogger.EXPECT().Debug(gomock.Any(), gomock.Any(), gomock.Any()).AnyTimes()
+	mockLogger.EXPECT().Error("request body too large", gomock.Any())
+
+	cfg := createTestConfig()
+	cfg.Server.MaxRequestBodySize = bodyLimit
+
+	middleware, err := middlewares.NewMCPMiddleware(mockRegistry, mockClient, mockMCPClient, mcp.NewAgent(mockLogger, mockMCPClient), mockLogger, cfg)
+	assert.NoError(t, err)
+
+	handlerCalled := false
+	next := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { handlerCalled = true })
+
+	body := `{"model":"` + strings.Repeat("a", bodyLimit) + `"}`
+	req := httptest.NewRequest(http.MethodPost, middlewares.ChatCompletionsPath, strings.NewReader(body[:bodyLimit+1]))
+	w := httptest.NewRecorder()
+
+	middleware.Middleware()(next).ServeHTTP(w, req)
+
+	assert.False(t, handlerCalled)
+	assert.Equal(t, http.StatusRequestEntityTooLarge, w.Code)
+}
+
 func TestMCPMiddleware_AddToolsToRequest(t *testing.T) {
 	tests := []struct {
 		name          string

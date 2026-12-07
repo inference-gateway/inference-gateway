@@ -3,6 +3,7 @@ package api
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httputil"
@@ -111,7 +112,15 @@ func handleProxyRequest(w http.ResponseWriter, r *http.Request, provider core.IP
 		Transport: router.proxyTransport,
 	}
 
+	r.Body = http.MaxBytesReader(w, r.Body, int64(router.cfg.Server.ResolveMaxRequestBodySize()))
+
 	reverseProxy.ErrorHandler = func(w http.ResponseWriter, r *http.Request, err error) {
+		var maxBytesErr *http.MaxBytesError
+		if errors.As(err, &maxBytesErr) {
+			router.logger.Error("request body too large", err)
+			middlewares.WriteJSON(w, http.StatusRequestEntityTooLarge, ErrorResponse{Error: "Request body too large"})
+			return
+		}
 		router.logger.Error("proxy request failed", err, "url", fullURL.String())
 		w.Header().Set("Content-Type", contentTypeJSON)
 		w.WriteHeader(http.StatusBadGateway)
