@@ -39,6 +39,7 @@ func defaultConfig(mutate func(*config.Config)) config.Config {
 		DebugMaxMessages:          100,
 		Telemetry: &config.TelemetryConfig{
 			Enabled:             false,
+			MetricsHost:         "127.0.0.1",
 			MetricsPort:         "9464",
 			TracingOtlpEndpoint: "http://localhost:4318",
 		},
@@ -144,6 +145,7 @@ func TestLoad(t *testing.T) {
 				cfg.Environment = constants.EnvironmentDevelopment
 				cfg.Telemetry.Enabled = true
 				cfg.Telemetry.MetricsPushEnabled = true
+				cfg.Telemetry.MetricsHost = "localhost"
 				cfg.Server.Host = "localhost"
 				cfg.Server.Port = "9090"
 				cfg.Server.ReadTimeout = 60 * time.Second
@@ -308,6 +310,60 @@ func TestLoadImagesEnabledDeprecatedAlias(t *testing.T) {
 
 			assert.NoError(t, err)
 			assert.Equal(t, tt.expected, result.ImagesEnabled)
+		})
+	}
+}
+
+const (
+	envServerHost           = "SERVER_HOST"
+	envTelemetryMetricsHost = "TELEMETRY_METRICS_HOST"
+	envTelemetryMetricsPort = "TELEMETRY_METRICS_PORT"
+)
+
+func TestTelemetryMetricsAddr(t *testing.T) {
+	tests := []struct {
+		name     string
+		env      map[string]string
+		expected string
+	}{
+		{
+			name:     "defaults to the loopback server host",
+			env:      map[string]string{},
+			expected: "127.0.0.1:9464",
+		},
+		{
+			name:     "follows a non-loopback server host",
+			env:      map[string]string{envServerHost: "0.0.0.0"},
+			expected: "0.0.0.0:9464",
+		},
+		{
+			name:     "empty metrics host falls back to the server host",
+			env:      map[string]string{envServerHost: "localhost", envTelemetryMetricsHost: ""},
+			expected: "localhost:9464",
+		},
+		{
+			name: "explicit metrics host and port win over the server host",
+			env: map[string]string{
+				envServerHost:           "0.0.0.0",
+				envTelemetryMetricsHost: "10.0.0.5",
+				envTelemetryMetricsPort: "9100",
+			},
+			expected: "10.0.0.5:9100",
+		},
+		{
+			name:     "brackets an ipv6 host",
+			env:      map[string]string{envServerHost: "::1"},
+			expected: "[::1]:9464",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg := &config.Config{}
+			result, err := cfg.Load(envconfig.MapLookuper(tt.env))
+
+			assert.NoError(t, err)
+			assert.Equal(t, tt.expected, result.Telemetry.MetricsAddr())
 		})
 	}
 }

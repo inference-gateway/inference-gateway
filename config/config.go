@@ -51,6 +51,7 @@ type Config struct {
 type TelemetryConfig struct {
 	Enabled             bool   `env:"ENABLED, default=false" description:"Enable telemetry"`
 	MetricsPushEnabled  bool   `env:"METRICS_PUSH_ENABLED, default=false" description:"Enable the OTLP metrics push endpoint (POST /v1/metrics)"`
+	MetricsHost         string `env:"METRICS_HOST" description:"Host the Prometheus /metrics server binds to. Defaults to SERVER_HOST, so a loopback-bound gateway keeps its metrics on loopback. The endpoint has no authentication - bind it to a non-loopback address (e.g. 0.0.0.0) only on a network you trust"`
 	MetricsPort         string `env:"METRICS_PORT, default=9464" description:"Port for telemetry metrics server"`
 	TracingEnabled      bool   `env:"TRACING_ENABLED, default=false" description:"Enable OpenTelemetry tracing spans (requires TELEMETRY_ENABLED)"`
 	TracingOtlpEndpoint string `env:"TRACING_OTLP_ENDPOINT, default=http://localhost:4318" description:"OTLP HTTP endpoint for trace export"`

@@ -5453,6 +5453,10 @@ components:
                   type: bool
                   default: 'false'
                   description: 'Enable the OTLP metrics push endpoint (POST /v1/metrics)'
+                - name: telemetry_metrics_host
+                  env: 'TELEMETRY_METRICS_HOST'
+                  type: string
+                  description: 'Host the Prometheus /metrics server binds to. Defaults to SERVER_HOST, so a loopback-bound gateway keeps its metrics on loopback. The endpoint has no authentication - bind it to a non-loopback address (e.g. 0.0.0.0) only on a network you trust'
                 - name: telemetry_metrics_port
                   env: 'TELEMETRY_METRICS_PORT'
                   type: string

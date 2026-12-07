@@ -142,7 +142,7 @@ func main() {
 		appLogger.Info("telemetry initialized successfully")
 
 		metricsServer := &http.Server{
-			Addr:         ":" + cfg.Telemetry.MetricsPort,
+			Addr:         cfg.Telemetry.MetricsAddr(),
 			Handler:      metricsMux,
 			ReadTimeout:  metricsServerReadTimeout,
 			WriteTimeout: metricsServerWriteTimeout,
@@ -150,7 +150,7 @@ func main() {
 		}
 
 		go func() {
-			appLogger.Info("starting metrics server", "port", cfg.Telemetry.MetricsPort)
+			appLogger.Info("starting metrics server", "addr", metricsServer.Addr)
 			if err := metricsServer.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 				appLogger.Error("metrics server failed", err)
 			}
