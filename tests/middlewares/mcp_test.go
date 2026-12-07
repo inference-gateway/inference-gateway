@@ -961,3 +961,38 @@ func TestMCPMiddleware_PassesThroughUpstreamErrors(t *testing.T) {
 	assert.Equal(t, http.StatusBadGateway, w.Code)
 	assert.Contains(t, w.Body.String(), "upstream provider rejected the request")
 }
+
+func TestMCPMiddleware_StreamingDeniedByModelPolicy(t *testing.T) {
+	ctrl, mockRegistry, mockClient, mockMCPClient, mockLogger, _ := createMockDependencies(t)
+	defer ctrl.Finish()
+
+	cfg := createTestConfig()
+	cfg.AllowedModels = "openai/gpt-4o-mini"
+
+	mockLogger.EXPECT().Debug(gomock.Any(), gomock.Any(), gomock.Any()).AnyTimes()
+	mockLogger.EXPECT().Error(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Times(1)
+
+	requestData := types.CreateChatCompletionRequest{
+		Model:    "openai/gpt-4o",
+		Messages: []types.Message{typestest.NewTextMessage(t, types.User, "Test streaming")},
+		Stream:   &[]bool{true}[0],
+	}
+	requestBody, _ := json.Marshal(requestData)
+
+	mcpAgent := mcp.NewAgent(mockLogger, mockMCPClient)
+	middleware, err := middlewares.NewMCPMiddleware(mockRegistry, mockClient, mockMCPClient, mcpAgent, mockLogger, cfg)
+	assert.NoError(t, err)
+
+	nextCalled := false
+	next := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { nextCalled = true })
+
+	w := httptest.NewRecorder()
+	req := httptest.NewRequest("POST", "/v1/chat/completions", bytes.NewReader(requestBody))
+	req.Header.Set("Content-Type", "application/json")
+
+	middleware.Middleware()(next).ServeHTTP(w, req)
+
+	assert.Equal(t, http.StatusForbidden, w.Code)
+	assert.Contains(t, w.Body.String(), "Model not allowed")
+	assert.False(t, nextCalled, "the chat handler must not run for a denied model")
+}
