@@ -26,7 +26,65 @@ const (
 	proxyTestCustomName  = "X-Test-Header"
 	proxyTestContentType = "application/json"
 	proxyTestEventStream = "text/event-stream"
+	proxyTestBodyLimit   = 64
 )
+
+func TestProxyRejectsBodyOverLimit(t *testing.T) {
+	tests := []struct {
+		name        string
+		environment string
+	}{
+		{name: "production", environment: constants.EnvironmentProduction},
+		{name: "development", environment: constants.EnvironmentDevelopment},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				_, _ = io.Copy(io.Discard, r.Body)
+				w.Header().Set("Content-Type", proxyTestContentType)
+				_, _ = w.Write([]byte(`{}`))
+			}))
+			defer upstream.Close()
+
+			log, err := logger.NewLogger("test")
+			require.NoError(t, err)
+			httpClient, err := client.NewHTTPClient(&client.ClientConfig{}, inprocess.NewListener(), "", "")
+			require.NoError(t, err)
+
+			providerCfg := map[types.Provider]*registry.ProviderConfig{
+				constants.OpenaiID: {
+					ID:       constants.OpenaiID,
+					Name:     constants.OpenaiDisplayName,
+					URL:      upstream.URL,
+					Token:    proxyTestToken,
+					AuthType: constants.AuthTypeBearer,
+				},
+			}
+			cfg := config.Config{
+				Environment: tt.environment,
+				Server:      &config.ServerConfig{ReadTimeout: 5 * time.Second, WriteTimeout: 5 * time.Second, MaxRequestBodySize: proxyTestBodyLimit},
+				Providers:   providerCfg,
+			}
+			router := api.NewRouter(cfg, log, registry.NewProviderRegistry(providerCfg, log), httpClient, nil, nil, nil, nil, nil, nil)
+			mux := http.NewServeMux()
+			mux.HandleFunc("/proxy/{provider}/{path...}", router.ProxyHandler)
+			gateway := httptest.NewServer(mux)
+			defer gateway.Close()
+
+			req, err := http.NewRequest(http.MethodPost, gateway.URL+"/proxy/openai/chat/completions", strings.NewReader(strings.Repeat("a", proxyTestBodyLimit+1)))
+			require.NoError(t, err)
+			req.Header.Set("Content-Type", proxyTestContentType)
+
+			resp, err := http.DefaultClient.Do(req)
+			require.NoError(t, err)
+			_, _ = io.Copy(io.Discard, resp.Body)
+			require.NoError(t, resp.Body.Close())
+
+			assert.Equal(t, http.StatusRequestEntityTooLarge, resp.StatusCode)
+		})
+	}
+}
 
 func TestProxyForwardsOnlyAllowListedHeaders(t *testing.T) {
 	tests := []struct {

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -103,7 +104,14 @@ func (m *MCPMiddlewareImpl) Middleware() func(http.Handler) http.Handler {
 
 			m.logger.Debug("mcp middleware invoked", "path", r.URL.Path)
 			var originalRequestBody types.CreateChatCompletionRequest
+			r.Body = http.MaxBytesReader(w, r.Body, int64(m.config.Server.ResolveMaxRequestBodySize()))
 			if err := json.NewDecoder(r.Body).Decode(&originalRequestBody); err != nil {
+				var maxBytesErr *http.MaxBytesError
+				if errors.As(err, &maxBytesErr) {
+					m.logger.Error("request body too large", err)
+					WriteJSON(w, http.StatusRequestEntityTooLarge, map[string]string{"error": "Request body too large"})
+					return
+				}
 				m.logger.Error("failed to parse request body", err)
 				WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid request body"})
 				return
