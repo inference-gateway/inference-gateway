@@ -12,10 +12,7 @@ import (
 	types "github.com/inference-gateway/inference-gateway/providers/types"
 )
 
-const (
-	gptXReleased           int64 = 1754524800
-	commandA032025Released int64 = 1741824000
-)
+const gptXReleased int64 = 1754524800
 
 func TestModelVariants(t *testing.T) {
 	tests := []struct {
@@ -61,7 +58,7 @@ func TestLookupFallsThroughPerField(t *testing.T) {
 		"openai/gpt-x": {
 			Pricing:       &basePricing,
 			ContextWindow: &ContextWindow{Context: 128000},
-			Status:        deprecatedStatus,
+			Status:        StatusDeprecated,
 			ReleaseDate:   "2025-08-07",
 		},
 	}
@@ -87,18 +84,12 @@ func TestLookupMatchesUnresolvedPath(t *testing.T) {
 	}
 }
 
-// TestLookupEmbeddedTable spot-checks the synced table through ID variants:
-// date-pinned and tagged IDs resolve, image-generation models are image-out
-// without text-out, and the hand-curated speech overrides survive the sync.
+// TestLookupEmbeddedTable checks the committed table loads and the hand-curated
+// speech overrides survive the sync. Rows models.dev publishes are never
+// pinned: the weekly sync drops retired models, so those lookups run on Stub.
 func TestLookupEmbeddedTable(t *testing.T) {
-	assert.NotNil(t, Lookup("anthropic/claude-sonnet-4-5-19990101").ContextWindow, "date-pinned ID must resolve")
-	assert.True(t, Lookup("minimax/MiniMax-M2:latest").Deprecated(), "tagged deprecated ID must resolve")
+	assert.NotEmpty(t, catalogs())
 	assert.False(t, Lookup("openai/gpt-nonexistent").Deprecated())
-	assert.Equal(t, commandA032025Released, Lookup("cohere/command-a-03-2025").Created)
-
-	imageGen := Lookup("openai/gpt-image-2").Modalities
-	require.NotNil(t, imageGen)
-	assert.False(t, slices.Contains(imageGen.Output, types.ModalityText), "gpt-image-2 must be image-out only")
 
 	tts := Lookup("openai/tts-1").Modalities
 	require.NotNil(t, tts)
@@ -113,6 +104,11 @@ func TestLookupEmbeddedTable(t *testing.T) {
 // models pass (including date-pinned IDs), table-confirmed text-only models
 // fail, and unknown models pass so requests are never silently stripped.
 func TestAcceptsImages(t *testing.T) {
+	text := []types.Modality{types.ModalityText}
+	t.Cleanup(Stub(map[string]Entry{
+		"anthropic/claude-haiku-4-5": {Modalities: &types.ModelModalities{Input: []types.Modality{types.ModalityText, types.ModalityImage}, Output: text}},
+		"openai/gpt-4-0613":          {Modalities: &types.ModelModalities{Input: text, Output: text}},
+	}))
 	tests := []struct {
 		name     string
 		provider types.Provider

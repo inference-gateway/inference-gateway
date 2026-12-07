@@ -326,58 +326,6 @@
     },
     "release_date": "2026-09-22"
   },
-  "anthropic/claude-sonnet-4-5": {
-    "pricing": {
-      "cache_read_per_token": "0.0000003",
-      "cache_write_per_token": "0.00000375",
-      "currency": "USD",
-      "input_per_token": "0.000003",
-      "output_per_token": "0.000015",
-      "source": "community",
-      "updated_at": "2026-10-19T12:20:01Z"
-    },
-    "context_window": {
-      "context": 200000,
-      "output": 64000
-    },
-    "modalities": {
-      "input": [
-        "text",
-        "image"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "status": "deprecated",
-    "release_date": "2025-09-29"
-  },
-  "anthropic/claude-sonnet-4-5-20250929": {
-    "pricing": {
-      "cache_read_per_token": "0.0000003",
-      "cache_write_per_token": "0.00000375",
-      "currency": "USD",
-      "input_per_token": "0.000003",
-      "output_per_token": "0.000015",
-      "source": "community",
-      "updated_at": "2026-10-19T12:20:01Z"
-    },
-    "context_window": {
-      "context": 200000,
-      "output": 64000
-    },
-    "modalities": {
-      "input": [
-        "text",
-        "image"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "status": "deprecated",
-    "release_date": "2025-09-29"
-  },
   "anthropic/claude-sonnet-4-6": {
     "pricing": {
       "cache_read_per_token": "0.0000003",
@@ -513,6 +461,19 @@
       "context": 8192
     },
     "release_date": "2024-01-30"
+  },
+  "cloudflare/@cf/baai/bge-reranker-base": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0.00000000311",
+      "output_per_token": "0",
+      "source": "community",
+      "updated_at": "2026-12-07T18:17:52Z"
+    },
+    "context_window": {
+      "context": 512
+    },
+    "release_date": "2023-09-12"
   },
   "cloudflare/@cf/baai/bge-small-en-v1.5": {
     "pricing": {
@@ -719,6 +680,78 @@
       ]
     },
     "release_date": "2026-10-15"
+  },
+  "cloudflare/@cf/deepgram/aura-1": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0.000015",
+      "output_per_token": "0",
+      "source": "community",
+      "updated_at": "2026-12-07T18:17:52Z"
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "audio"
+      ]
+    },
+    "release_date": "2024-03-12"
+  },
+  "cloudflare/@cf/deepgram/aura-2-en": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0.00003",
+      "output_per_token": "0",
+      "source": "community",
+      "updated_at": "2026-12-07T18:17:52Z"
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "audio"
+      ]
+    },
+    "release_date": "2025-04-15"
+  },
+  "cloudflare/@cf/deepgram/aura-2-es": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0.00003",
+      "output_per_token": "0",
+      "source": "community",
+      "updated_at": "2026-12-07T18:17:52Z"
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "audio"
+      ]
+    },
+    "release_date": "2025-04-15"
+  },
+  "cloudflare/@cf/deepgram/nova-3": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0",
+      "output_per_token": "0",
+      "source": "community",
+      "updated_at": "2026-12-07T18:17:52Z"
+    },
+    "modalities": {
+      "input": [
+        "audio"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2025-02-12"
   },
   "cloudflare/@cf/deepseek-ai/deepseek-v4.1-flash-1017": {
     "pricing": {
@@ -992,6 +1025,28 @@
     },
     "release_date": "2025-08-05"
   },
+  "cloudflare/@cf/openai/whisper-large-v3-turbo": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0",
+      "output_per_token": "0",
+      "source": "community",
+      "updated_at": "2026-12-07T18:17:52Z"
+    },
+    "context_window": {
+      "context": 448,
+      "output": 448
+    },
+    "modalities": {
+      "input": [
+        "audio"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2024-10-01"
+  },
   "cloudflare/@cf/pfnet/plamo-embedding-1b": {
     "pricing": {
       "currency": "USD",
@@ -1179,6 +1234,28 @@
       ]
     },
     "release_date": "2026-03-26"
+  },
+  "cohere/cohere-transcribe-2.0": {
+    "modalities": {
+      "input": [
+        "audio"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-12-07"
+  },
+  "cohere/cohere-transcribe-2.0-nano": {
+    "modalities": {
+      "input": [
+        "audio"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-12-07"
   },
   "cohere/cohere-transcribe-arabic-07-2026": {
     "context_window": {
@@ -1996,12 +2073,12 @@
   },
   "google/gemini-2.5-pro": {
     "pricing": {
-      "cache_read_per_token": "0.000000125",
+      "cache_read_per_token": "0.000000075",
       "currency": "USD",
-      "input_per_token": "0.00000125",
-      "output_per_token": "0.00001",
+      "input_per_token": "0.00000075",
+      "output_per_token": "0.00000375",
       "source": "community",
-      "updated_at": "2026-07-20T22:04:30Z"
+      "updated_at": "2026-12-07T18:17:52Z"
     },
     "context_window": {
       "context": 1048576,
@@ -2570,12 +2647,12 @@
   },
   "google/gemini-4-argon": {
     "pricing": {
-      "cache_read_per_token": "0.0000001",
+      "cache_read_per_token": "0.0000002",
       "currency": "USD",
-      "input_per_token": "0.000002",
-      "output_per_token": "0.00001",
+      "input_per_token": "0.000004",
+      "output_per_token": "0.00002",
       "source": "community",
-      "updated_at": "2026-10-19T11:57:10Z"
+      "updated_at": "2026-12-07T18:17:52Z"
     },
     "modalities": {
       "input": [
@@ -2588,16 +2665,17 @@
         "text"
       ]
     },
+    "status": "deprecated",
     "release_date": "2026-10-13"
   },
   "google/gemini-4-carbon": {
     "pricing": {
-      "cache_read_per_token": "0.0000001",
+      "cache_read_per_token": "0.0000002",
       "currency": "USD",
-      "input_per_token": "0.000002",
-      "output_per_token": "0.00001",
+      "input_per_token": "0.000004",
+      "output_per_token": "0.00002",
       "source": "community",
-      "updated_at": "2026-11-16T14:35:48Z"
+      "updated_at": "2026-12-07T18:17:52Z"
     },
     "modalities": {
       "input": [
@@ -2637,6 +2715,55 @@
       ]
     },
     "release_date": "2026-11-12"
+  },
+  "google/gemini-4-live": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0.00000075",
+      "output_per_token": "0.0000045",
+      "source": "community",
+      "updated_at": "2026-12-07T18:17:52Z"
+    },
+    "context_window": {
+      "context": 131072,
+      "output": 65536
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "video",
+        "audio"
+      ],
+      "output": [
+        "text",
+        "audio"
+      ]
+    },
+    "release_date": "2026-12-02"
+  },
+  "google/gemini-4-live-translate": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0",
+      "output_per_token": "0",
+      "source": "community",
+      "updated_at": "2026-12-07T18:17:52Z"
+    },
+    "context_window": {
+      "context": 16384,
+      "output": 16384
+    },
+    "modalities": {
+      "input": [
+        "audio"
+      ],
+      "output": [
+        "audio",
+        "text"
+      ]
+    },
+    "release_date": "2026-12-02"
   },
   "google/gemini-4-neon": {
     "pricing": {
@@ -3240,12 +3367,12 @@
   },
   "groq/openai/gpt-oss-120b": {
     "pricing": {
-      "cache_read_per_token": "0.000000075",
+      "cache_read_per_token": "0.00000017",
       "currency": "USD",
-      "input_per_token": "0.00000015",
-      "output_per_token": "0.0000006",
+      "input_per_token": "0.00000033",
+      "output_per_token": "0.00000071",
       "source": "community",
-      "updated_at": "2026-07-20T22:04:30Z"
+      "updated_at": "2026-12-07T18:17:52Z"
     },
     "modalities": {
       "input": [
@@ -3259,12 +3386,12 @@
   },
   "groq/openai/gpt-oss-20b": {
     "pricing": {
-      "cache_read_per_token": "0.0000000375",
+      "cache_read_per_token": "0.00000009",
       "currency": "USD",
-      "input_per_token": "0.000000075",
-      "output_per_token": "0.0000003",
+      "input_per_token": "0.00000017",
+      "output_per_token": "0.00000036",
       "source": "community",
-      "updated_at": "2026-07-20T22:04:30Z"
+      "updated_at": "2026-12-07T18:17:52Z"
     },
     "modalities": {
       "input": [
@@ -3278,12 +3405,12 @@
   },
   "groq/openai/gpt-oss-safeguard-20b": {
     "pricing": {
-      "cache_read_per_token": "0.0000000375",
+      "cache_read_per_token": "0.00000009",
       "currency": "USD",
-      "input_per_token": "0.000000075",
-      "output_per_token": "0.0000003",
+      "input_per_token": "0.00000017",
+      "output_per_token": "0.00000036",
       "source": "community",
-      "updated_at": "2026-10-26T12:12:31Z"
+      "updated_at": "2026-12-07T18:17:52Z"
     },
     "modalities": {
       "input": [
@@ -3315,31 +3442,6 @@
         "audio"
       ]
     }
-  },
-  "groq/qwen/qwen3.6-27b": {
-    "pricing": {
-      "cache_read_per_token": "0.0000003",
-      "currency": "USD",
-      "input_per_token": "0.0000006",
-      "output_per_token": "0.000003",
-      "source": "community",
-      "updated_at": "2026-08-05T16:53:50Z"
-    },
-    "context_window": {
-      "context": 131072,
-      "output": 16384
-    },
-    "modalities": {
-      "input": [
-        "text",
-        "image"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "status": "deprecated",
-    "release_date": "2026-04-22"
   },
   "groq/qwen/qwen3.8-27b": {
     "pricing": {
@@ -3511,6 +3613,28 @@
     },
     "release_date": "2026-07-31"
   },
+  "minimax/MiniMax-H3-MG": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0",
+      "output_per_token": "0",
+      "source": "community",
+      "updated_at": "2026-12-07T18:17:52Z"
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "video",
+        "audio"
+      ],
+      "output": [
+        "video",
+        "audio"
+      ]
+    },
+    "release_date": "2026-07-31"
+  },
   "minimax/MiniMax-H3-Max": {
     "pricing": {
       "currency": "USD",
@@ -3531,6 +3655,49 @@
       ]
     },
     "release_date": "2026-08-26"
+  },
+  "minimax/MiniMax-H3-Max-Turbo": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0",
+      "output_per_token": "0",
+      "source": "community",
+      "updated_at": "2026-12-07T18:17:52Z"
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "video",
+        "audio"
+      ],
+      "output": [
+        "video"
+      ]
+    },
+    "release_date": "2026-09-02"
+  },
+  "minimax/MiniMax-H3-NC": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0",
+      "output_per_token": "0",
+      "source": "community",
+      "updated_at": "2026-12-07T18:17:52Z"
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "video",
+        "audio"
+      ],
+      "output": [
+        "video",
+        "audio"
+      ]
+    },
+    "release_date": "2026-07-31"
   },
   "minimax/MiniMax-Hailuo-02": {
     "pricing": {
@@ -3771,6 +3938,10 @@
       "source": "community",
       "updated_at": "2026-10-19T11:57:10Z"
     },
+    "context_window": {
+      "context": 1000000,
+      "output": 524288
+    },
     "modalities": {
       "input": [
         "text",
@@ -3782,6 +3953,30 @@
       ]
     },
     "release_date": "2026-10-19"
+  },
+  "minimax/MiniMax-M4": {
+    "pricing": {
+      "cache_read_per_token": "0.00000005",
+      "currency": "USD",
+      "input_per_token": "0.0000008",
+      "output_per_token": "0.0000031",
+      "source": "community",
+      "updated_at": "2026-12-07T18:17:52Z"
+    },
+    "context_window": {
+      "context": 1000000,
+      "output": 262144
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-12-03"
   },
   "minimax/asr-1.0": {
     "pricing": {
@@ -4031,29 +4226,6 @@
     },
     "status": "beta",
     "release_date": "2026-10-17"
-  },
-  "mistral/glm-5-2": {
-    "pricing": {
-      "cache_read_per_token": "0.00000014",
-      "currency": "USD",
-      "input_per_token": "0.0000014",
-      "output_per_token": "0.0000044",
-      "source": "community",
-      "updated_at": "2026-10-12T14:15:57Z"
-    },
-    "context_window": {
-      "context": 1048576
-    },
-    "modalities": {
-      "input": [
-        "text"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "status": "deprecated",
-    "release_date": "2026-06-13"
   },
   "mistral/magistral-medium-latest": {
     "pricing": {
@@ -4651,29 +4823,6 @@
     "status": "beta",
     "release_date": "2026-10-20"
   },
-  "mistral/zai-glm-5-2": {
-    "pricing": {
-      "cache_read_per_token": "0.00000014",
-      "currency": "USD",
-      "input_per_token": "0.0000014",
-      "output_per_token": "0.0000044",
-      "source": "community",
-      "updated_at": "2026-08-31T12:36:08Z"
-    },
-    "context_window": {
-      "context": 1048576
-    },
-    "modalities": {
-      "input": [
-        "text"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "status": "deprecated",
-    "release_date": "2026-06-13"
-  },
   "mistral/zai-glm-5-3": {
     "pricing": {
       "cache_read_per_token": "0.00000014",
@@ -4718,6 +4867,30 @@
       ]
     },
     "release_date": "2026-08-26"
+  },
+  "mistral/zai-glm-5-4": {
+    "pricing": {
+      "cache_read_per_token": "0.00000014",
+      "currency": "USD",
+      "input_per_token": "0.0000014",
+      "output_per_token": "0.0000044",
+      "source": "community",
+      "updated_at": "2026-12-07T18:17:52Z"
+    },
+    "context_window": {
+      "context": 1048576,
+      "output": 128000
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-11-23"
   },
   "moonshot/kimi-k2.6": {
     "pricing": {
@@ -4926,6 +5099,24 @@
       ]
     }
   },
+  "nvidia/black-forest-labs/flux-3-image-klein": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0",
+      "output_per_token": "0",
+      "source": "community",
+      "updated_at": "2026-12-07T18:17:52Z"
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "image"
+      ]
+    },
+    "release_date": "2026-10-15"
+  },
   "nvidia/black-forest-labs/flux.1-dev": {
     "pricing": {
       "currency": "USD",
@@ -5020,29 +5211,23 @@
       ]
     }
   },
-  "nvidia/deepseek-ai/deepseek-v4.1-flash": {
+  "nvidia/fastino/gliner2-pii": {
     "pricing": {
       "currency": "USD",
       "input_per_token": "0",
       "output_per_token": "0",
       "source": "community",
-      "updated_at": "2026-10-05T13:26:20Z"
-    },
-    "context_window": {
-      "context": 1000000,
-      "output": 384000
+      "updated_at": "2026-12-07T18:17:52Z"
     },
     "modalities": {
       "input": [
-        "text",
-        "image"
+        "text"
       ],
       "output": [
         "text"
       ]
     },
-    "status": "deprecated",
-    "release_date": "2026-09-10"
+    "release_date": "2026-05-10"
   },
   "nvidia/google/codegemma-1.1-7b": {
     "modalities": {
@@ -5076,16 +5261,6 @@
     }
   },
   "nvidia/google/diffusiongemma-26b-a4b-it": {
-    "pricing": {
-      "currency": "USD",
-      "input_per_token": "0",
-      "output_per_token": "0",
-      "source": "community",
-      "updated_at": "2026-10-05T13:26:20Z"
-    },
-    "context_window": {
-      "context": 250000
-    },
     "modalities": {
       "input": [
         "text"
@@ -5093,9 +5268,7 @@
       "output": [
         "text"
       ]
-    },
-    "status": "deprecated",
-    "release_date": "2026-06-09"
+    }
   },
   "nvidia/google/gemma-2b": {
     "modalities": {
@@ -5106,71 +5279,6 @@
         "text"
       ]
     }
-  },
-  "nvidia/google/gemma-3-12b-it": {
-    "pricing": {
-      "currency": "USD",
-      "input_per_token": "0",
-      "output_per_token": "0",
-      "source": "community",
-      "updated_at": "2026-07-28T16:05:20Z"
-    },
-    "modalities": {
-      "input": [
-        "text",
-        "image"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "status": "deprecated",
-    "release_date": "2025-03-12"
-  },
-  "nvidia/google/gemma-3-4b-it": {
-    "pricing": {
-      "currency": "USD",
-      "input_per_token": "0",
-      "output_per_token": "0",
-      "source": "community",
-      "updated_at": "2026-07-28T16:05:20Z"
-    },
-    "modalities": {
-      "input": [
-        "text",
-        "image"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "status": "deprecated",
-    "release_date": "2025-03-12"
-  },
-  "nvidia/google/gemma-4-31b-it": {
-    "pricing": {
-      "currency": "USD",
-      "input_per_token": "0",
-      "output_per_token": "0",
-      "source": "community",
-      "updated_at": "2026-07-20T22:04:30Z"
-    },
-    "context_window": {
-      "context": 256000,
-      "output": 16384
-    },
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "video"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "status": "deprecated",
-    "release_date": "2026-04-02"
   },
   "nvidia/google/google-paligemma": {
     "pricing": {
@@ -5255,70 +5363,6 @@
       ]
     }
   },
-  "nvidia/meta/llama-3.2-11b-vision-instruct": {
-    "pricing": {
-      "currency": "USD",
-      "input_per_token": "0",
-      "output_per_token": "0",
-      "source": "community",
-      "updated_at": "2026-07-20T22:04:30Z"
-    },
-    "context_window": {
-      "context": 128000,
-      "output": 4096
-    },
-    "modalities": {
-      "input": [
-        "text",
-        "image"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "status": "deprecated",
-    "release_date": "2024-09-25"
-  },
-  "nvidia/meta/llama-3.2-90b-vision-instruct": {
-    "pricing": {
-      "currency": "USD",
-      "input_per_token": "0",
-      "output_per_token": "0",
-      "source": "community",
-      "updated_at": "2026-07-20T22:04:30Z"
-    },
-    "modalities": {
-      "input": [
-        "text",
-        "image"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "status": "deprecated",
-    "release_date": "2024-09-25"
-  },
-  "nvidia/meta/llama-guard-4-12b": {
-    "pricing": {
-      "currency": "USD",
-      "input_per_token": "0",
-      "output_per_token": "0",
-      "source": "community",
-      "updated_at": "2026-07-20T22:04:30Z"
-    },
-    "modalities": {
-      "input": [
-        "text",
-        "image"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "status": "deprecated",
-    "release_date": "2025-04-29"
-  },
   "nvidia/meta/llama2-70b": {
     "modalities": {
       "input": [
@@ -5328,30 +5372,6 @@
         "text"
       ]
     }
-  },
-  "nvidia/meta/muse-glimmer-30b": {
-    "pricing": {
-      "currency": "USD",
-      "input_per_token": "0",
-      "output_per_token": "0",
-      "source": "community",
-      "updated_at": "2026-08-17T06:44:00Z"
-    },
-    "context_window": {
-      "context": 131072,
-      "output": 131072
-    },
-    "modalities": {
-      "input": [
-        "text",
-        "image"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "status": "deprecated",
-    "release_date": "2026-08-10"
   },
   "nvidia/microsoft/kosmos-2": {
     "modalities": {
@@ -5471,31 +5491,6 @@
       ]
     }
   },
-  "nvidia/moonshotai/kimi-k2.6": {
-    "pricing": {
-      "currency": "USD",
-      "input_per_token": "0",
-      "output_per_token": "0",
-      "source": "community",
-      "updated_at": "2026-07-20T22:04:30Z"
-    },
-    "context_window": {
-      "context": 262144,
-      "output": 262144
-    },
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "video"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "status": "deprecated",
-    "release_date": "2026-04-20"
-  },
   "nvidia/moonshotai/kimi-k3.1-pro": {
     "pricing": {
       "currency": "USD",
@@ -5576,52 +5571,6 @@
     },
     "release_date": "2025-03-18"
   },
-  "nvidia/nvidia/cosmos-reason2-8b": {
-    "pricing": {
-      "currency": "USD",
-      "input_per_token": "0",
-      "output_per_token": "0",
-      "source": "community",
-      "updated_at": "2026-07-28T16:05:20Z"
-    },
-    "context_window": {
-      "context": 131072,
-      "output": 16384
-    },
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "video"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "status": "deprecated",
-    "release_date": "2025-12-01"
-  },
-  "nvidia/nvidia/cosmos-transfer2_5-2b": {
-    "pricing": {
-      "currency": "USD",
-      "input_per_token": "0",
-      "output_per_token": "0",
-      "source": "community",
-      "updated_at": "2026-07-20T22:04:30Z"
-    },
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "video"
-      ],
-      "output": [
-        "video"
-      ]
-    },
-    "status": "deprecated",
-    "release_date": "2026-02-26"
-  },
   "nvidia/nvidia/embed-qa-4": {
     "modalities": {
       "input": [
@@ -5631,6 +5580,29 @@
         "text"
       ]
     }
+  },
+  "nvidia/nvidia/ising-calibration-1.5-31b": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0",
+      "output_per_token": "0",
+      "source": "community",
+      "updated_at": "2026-12-07T18:17:52Z"
+    },
+    "context_window": {
+      "context": 262144,
+      "output": 32768
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-07-20"
   },
   "nvidia/nvidia/llama-3.1-nemoguard-8b-content-safety": {
     "modalities": {
@@ -5705,35 +5677,6 @@
       ]
     }
   },
-  "nvidia/nvidia/llama-nemotron-embed-vl-1b-v2": {
-    "pricing": {
-      "currency": "USD",
-      "input_per_token": "0",
-      "output_per_token": "0",
-      "source": "community",
-      "updated_at": "2026-07-20T22:04:30Z"
-    },
-    "context_window": {
-      "context": 8192
-    },
-    "status": "deprecated",
-    "release_date": "2025-12-18"
-  },
-  "nvidia/nvidia/llama-nemotron-rerank-vl-1b-v2": {
-    "pricing": {
-      "currency": "USD",
-      "input_per_token": "0",
-      "output_per_token": "0",
-      "source": "community",
-      "updated_at": "2026-07-20T22:04:30Z"
-    },
-    "context_window": {
-      "context": 10240,
-      "output": 4096
-    },
-    "status": "deprecated",
-    "release_date": "2025-12-18"
-  },
   "nvidia/nvidia/llama3-chatqa-1.5-70b": {
     "modalities": {
       "input": [
@@ -5774,16 +5717,6 @@
     }
   },
   "nvidia/nvidia/nemotron-3-embed-1b": {
-    "pricing": {
-      "currency": "USD",
-      "input_per_token": "0",
-      "output_per_token": "0",
-      "source": "community",
-      "updated_at": "2026-11-09T14:59:29Z"
-    },
-    "context_window": {
-      "context": 32768
-    },
     "modalities": {
       "input": [
         "text"
@@ -5791,9 +5724,7 @@
       "output": [
         "text"
       ]
-    },
-    "status": "deprecated",
-    "release_date": "2026-07-16"
+    }
   },
   "nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning": {
     "pricing": {
@@ -5837,6 +5768,28 @@
       ]
     },
     "release_date": "2026-06-04"
+  },
+  "nvidia/nvidia/nemotron-3.5-bolt-e4b": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0",
+      "output_per_token": "0",
+      "source": "community",
+      "updated_at": "2026-12-07T18:17:52Z"
+    },
+    "context_window": {
+      "context": 65536,
+      "output": 65536
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-10-23"
   },
   "nvidia/nvidia/nemotron-3.5-content-safety": {
     "pricing": {
@@ -5908,6 +5861,32 @@
     },
     "release_date": "2026-08-11"
   },
+  "nvidia/nvidia/nemotron-3.5-rerank-1b": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0",
+      "output_per_token": "0",
+      "source": "community",
+      "updated_at": "2026-12-07T18:17:52Z"
+    },
+    "context_window": {
+      "context": 10240
+    },
+    "release_date": "2026-11-30"
+  },
+  "nvidia/nvidia/nemotron-3.5-rerank-8b": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0",
+      "output_per_token": "0",
+      "source": "community",
+      "updated_at": "2026-12-07T18:17:52Z"
+    },
+    "context_window": {
+      "context": 10240
+    },
+    "release_date": "2026-10-20"
+  },
   "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b": {
     "pricing": {
       "currency": "USD",
@@ -5972,30 +5951,6 @@
       ]
     }
   },
-  "nvidia/nvidia/nemotron-voicechat": {
-    "pricing": {
-      "currency": "USD",
-      "input_per_token": "0",
-      "output_per_token": "0",
-      "source": "community",
-      "updated_at": "2026-07-20T22:04:30Z"
-    },
-    "context_window": {
-      "context": 128000,
-      "output": 8192
-    },
-    "modalities": {
-      "input": [
-        "text",
-        "audio"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "status": "deprecated",
-    "release_date": "2026-03-16"
-  },
   "nvidia/nvidia/neva-22b": {
     "modalities": {
       "input": [
@@ -6039,6 +5994,17 @@
     }
   },
   "nvidia/nvidia/riva-translate-4b-instruct-v2": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0",
+      "output_per_token": "0",
+      "source": "community",
+      "updated_at": "2026-12-07T18:17:52Z"
+    },
+    "context_window": {
+      "context": 8192,
+      "output": 4096
+    },
     "modalities": {
       "input": [
         "text"
@@ -6046,7 +6012,8 @@
       "output": [
         "text"
       ]
-    }
+    },
+    "release_date": "2026-07-27"
   },
   "nvidia/nvidia/sparsedrive": {
     "pricing": {
@@ -6139,29 +6106,6 @@
         "text"
       ]
     }
-  },
-  "nvidia/openai/gpt-oss-20b": {
-    "pricing": {
-      "currency": "USD",
-      "input_per_token": "0",
-      "output_per_token": "0",
-      "source": "community",
-      "updated_at": "2026-07-20T22:04:30Z"
-    },
-    "context_window": {
-      "context": 131072,
-      "output": 131072
-    },
-    "modalities": {
-      "input": [
-        "text"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "status": "deprecated",
-    "release_date": "2025-08-05"
   },
   "nvidia/openai/whisper-large-v3": {
     "pricing": {
@@ -6272,6 +6216,25 @@
       ]
     },
     "release_date": "2026-09-16"
+  },
+  "nvidia/thinkingmachines/inkling-2-small": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0",
+      "output_per_token": "0",
+      "source": "community",
+      "updated_at": "2026-12-07T18:17:52Z"
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-11-05"
   },
   "nvidia/writer/palmyra-creative-122b": {
     "modalities": {
@@ -6489,6 +6452,30 @@
     },
     "release_date": "2026-10-17"
   },
+  "ollama_cloud/ergo": {
+    "pricing": {
+      "cache_read_per_token": "0.000000033",
+      "currency": "USD",
+      "input_per_token": "0.0000011",
+      "output_per_token": "0.0000033",
+      "source": "community",
+      "subscription": true,
+      "updated_at": "2026-12-07T18:17:52Z"
+    },
+    "context_window": {
+      "context": 1048576,
+      "output": 131072
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-12-01"
+  },
   "ollama_cloud/gemma4:31b": {
     "pricing": {
       "cache_read_per_token": "0.00000005",
@@ -6582,6 +6569,30 @@
     },
     "release_date": "2026-08-26"
   },
+  "ollama_cloud/glm-5.4": {
+    "pricing": {
+      "cache_read_per_token": "0.00000026",
+      "currency": "USD",
+      "input_per_token": "0.0000014",
+      "output_per_token": "0.0000044",
+      "source": "community",
+      "subscription": true,
+      "updated_at": "2026-12-07T18:17:52Z"
+    },
+    "context_window": {
+      "context": 1048576
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-11-23"
+  },
   "ollama_cloud/gpt-oss:120b": {
     "pricing": {
       "cache_read_per_token": "0.000000014",
@@ -6667,7 +6678,7 @@
     },
     "context_window": {
       "context": 1048576,
-      "output": 131072
+      "output": 262144
     },
     "modalities": {
       "input": [
@@ -6891,7 +6902,7 @@
     },
     "context_window": {
       "context": 1000000,
-      "output": 512000
+      "output": 524288
     },
     "modalities": {
       "input": [
@@ -7078,28 +7089,6 @@
       ]
     },
     "release_date": "2026-05-05"
-  },
-  "openai/chatgpt-image-latest": {
-    "pricing": {
-      "cache_read_per_token": "0.00000125",
-      "currency": "USD",
-      "input_per_token": "0.000005",
-      "output_per_token": "0.00001",
-      "source": "community",
-      "updated_at": "2026-11-16T14:35:48Z"
-    },
-    "modalities": {
-      "input": [
-        "text",
-        "image"
-      ],
-      "output": [
-        "text",
-        "image"
-      ]
-    },
-    "status": "deprecated",
-    "release_date": "2025-12-16"
   },
   "openai/davinci-002": {
     "modalities": {
@@ -7873,12 +7862,12 @@
   },
   "openai/gpt-5.6": {
     "pricing": {
-      "cache_read_per_token": "0.0000004",
+      "cache_read_per_token": "0.0000005",
       "currency": "USD",
-      "input_per_token": "0.000004",
-      "output_per_token": "0.00002",
+      "input_per_token": "0.000005",
+      "output_per_token": "0.00003",
       "source": "community",
-      "updated_at": "2026-11-16T14:35:48Z"
+      "updated_at": "2026-12-07T18:17:52Z"
     },
     "context_window": {
       "context": 1050000,
@@ -7945,12 +7934,12 @@
   },
   "openai/gpt-5.6-sol": {
     "pricing": {
-      "cache_read_per_token": "0.0000004",
+      "cache_read_per_token": "0.0000005",
       "currency": "USD",
-      "input_per_token": "0.000004",
-      "output_per_token": "0.00002",
+      "input_per_token": "0.000005",
+      "output_per_token": "0.00003",
       "source": "community",
-      "updated_at": "2026-11-16T14:35:48Z"
+      "updated_at": "2026-12-07T18:17:52Z"
     },
     "context_window": {
       "context": 1050000,
@@ -8356,12 +8345,12 @@
   },
   "openai/gpt-daybreak-blue-latest": {
     "pricing": {
-      "cache_read_per_token": "0.0000004",
+      "cache_read_per_token": "0.0000005",
       "currency": "USD",
-      "input_per_token": "0.000004",
-      "output_per_token": "0.00002",
+      "input_per_token": "0.000005",
+      "output_per_token": "0.00003",
       "source": "community",
-      "updated_at": "2026-11-16T14:35:48Z"
+      "updated_at": "2026-12-07T18:17:52Z"
     },
     "context_window": {
       "context": 1050000,
@@ -8376,6 +8365,7 @@
         "text"
       ]
     },
+    "status": "deprecated",
     "release_date": "2026-08-07"
   },
   "openai/gpt-daybreak-red-latest": {
@@ -8400,51 +8390,8 @@
         "text"
       ]
     },
+    "status": "deprecated",
     "release_date": "2026-08-07"
-  },
-  "openai/gpt-image-1-mini": {
-    "pricing": {
-      "cache_read_per_token": "0.0000002",
-      "currency": "USD",
-      "input_per_token": "0.000002",
-      "output_per_token": "0",
-      "source": "community",
-      "updated_at": "2026-11-16T14:35:48Z"
-    },
-    "modalities": {
-      "input": [
-        "text",
-        "image"
-      ],
-      "output": [
-        "text",
-        "image"
-      ]
-    },
-    "status": "deprecated",
-    "release_date": "2025-09-26"
-  },
-  "openai/gpt-image-1.5": {
-    "pricing": {
-      "cache_read_per_token": "0.00000125",
-      "currency": "USD",
-      "input_per_token": "0.000005",
-      "output_per_token": "0.00001",
-      "source": "community",
-      "updated_at": "2026-11-16T14:35:48Z"
-    },
-    "modalities": {
-      "input": [
-        "text",
-        "image"
-      ],
-      "output": [
-        "text",
-        "image"
-      ]
-    },
-    "status": "deprecated",
-    "release_date": "2025-11-25"
   },
   "openai/gpt-image-2": {
     "pricing": {
@@ -8565,6 +8512,7 @@
         "audio"
       ]
     },
+    "status": "deprecated",
     "release_date": "2026-09-10"
   },
   "openai/gpt-live-1.1": {
@@ -8679,6 +8627,7 @@
         "audio"
       ]
     },
+    "status": "deprecated",
     "release_date": "2026-05-07"
   },
   "openai/gpt-realtime-2.1": {
@@ -9273,7 +9222,7 @@
       "updated_at": "2026-07-20T22:04:30Z"
     },
     "context_window": {
-      "context": 204800,
+      "context": 202752,
       "output": 131072
     },
     "modalities": {
@@ -9296,7 +9245,7 @@
       "updated_at": "2026-10-19T11:57:10Z"
     },
     "context_window": {
-      "context": 128000,
+      "context": 131072,
       "output": 32768
     },
     "modalities": {
@@ -9320,7 +9269,7 @@
       "updated_at": "2026-09-22T15:35:00Z"
     },
     "context_window": {
-      "context": 128000,
+      "context": 131072,
       "output": 32768
     },
     "modalities": {
@@ -9345,7 +9294,7 @@
       "updated_at": "2026-10-20T11:41:46Z"
     },
     "context_window": {
-      "context": 128000,
+      "context": 131072,
       "output": 32768
     },
     "modalities": {
@@ -9370,7 +9319,7 @@
       "updated_at": "2026-07-20T22:04:30Z"
     },
     "context_window": {
-      "context": 204800,
+      "context": 202752,
       "output": 131072
     },
     "modalities": {
@@ -9392,7 +9341,7 @@
       "updated_at": "2026-07-20T22:04:30Z"
     },
     "context_window": {
-      "context": 200000,
+      "context": 202752,
       "output": 131072
     },
     "modalities": {
@@ -9415,7 +9364,7 @@
       "updated_at": "2026-07-20T22:04:30Z"
     },
     "context_window": {
-      "context": 200000,
+      "context": 202752,
       "output": 131072
     },
     "modalities": {
@@ -9438,7 +9387,7 @@
       "updated_at": "2026-07-20T22:04:30Z"
     },
     "context_window": {
-      "context": 204800,
+      "context": 202752,
       "output": 131072
     },
     "modalities": {
@@ -9461,7 +9410,7 @@
       "updated_at": "2026-07-20T22:04:30Z"
     },
     "context_window": {
-      "context": 200000,
+      "context": 202752,
       "output": 131072
     },
     "modalities": {
@@ -9484,7 +9433,7 @@
       "updated_at": "2026-07-20T22:04:30Z"
     },
     "context_window": {
-      "context": 200000,
+      "context": 202752,
       "output": 131072
     },
     "modalities": {
@@ -9618,6 +9567,31 @@
     },
     "release_date": "2026-11-02"
   },
+  "zai/glm-5.4": {
+    "pricing": {
+      "cache_read_per_token": "0.00000026",
+      "currency": "USD",
+      "input_per_token": "0.0000014",
+      "output_per_token": "0.0000044",
+      "source": "community",
+      "updated_at": "2026-12-07T18:17:52Z"
+    },
+    "context_window": {
+      "context": 1000000,
+      "output": 131072
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "video"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-11-23"
+  },
   "zai/glm-5v-turbo": {
     "pricing": {
       "cache_read_per_token": "0.00000024",
@@ -9628,7 +9602,7 @@
       "updated_at": "2026-07-20T22:04:30Z"
     },
     "context_window": {
-      "context": 200000,
+      "context": 202752,
       "output": 131072
     },
     "modalities": {
@@ -9674,5 +9648,26 @@
       ]
     },
     "release_date": "2026-01-14"
+  },
+  "zai/glm-ocr": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0.00000003",
+      "output_per_token": "0.00000003",
+      "source": "community",
+      "updated_at": "2026-12-07T18:17:52Z"
+    },
+    "context_window": {
+      "context": 32768
+    },
+    "modalities": {
+      "input": [
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-02-03"
   }
 }

@@ -10,9 +10,27 @@ import (
 	require "github.com/stretchr/testify/require"
 
 	constants "github.com/inference-gateway/inference-gateway/providers/constants"
+	modelsdev "github.com/inference-gateway/inference-gateway/providers/modelsdev"
+	types "github.com/inference-gateway/inference-gateway/providers/types"
 )
 
+// communityPricing builds a models.dev-style USD pricing row.
+func communityPricing(input, output string) *types.Pricing {
+	return &types.Pricing{Currency: "USD", InputPerToken: input, OutputPerToken: output, Source: types.PricingSourceCommunity}
+}
+
 func TestListModelsHandler_PricingResolution(t *testing.T) {
+	subscription := true
+	gated := communityPricing("0", "0")
+	gated.Subscription = &subscription
+	t.Cleanup(modelsdev.Stub(map[string]modelsdev.Entry{
+		"openai/gpt-4o":                          {Pricing: communityPricing("0.0000025", "0.00001")},
+		"groq/llama-3.3-70b":                     {Pricing: communityPricing("0.0000009", "0.0000009")},
+		"anthropic/claude-sonnet-4-5":            {Pricing: communityPricing("0.000003", "0.000015")},
+		"nvidia/deepseek-ai/deepseek-v4.1-flash": {Pricing: communityPricing("0", "0")},
+		"ollama_cloud/beam":                      {Pricing: gated},
+	}))
+
 	mux := http.NewServeMux()
 	writeJSON := func(w http.ResponseWriter, payload string) {
 		w.Header().Set("Content-Type", "application/json")
@@ -53,7 +71,7 @@ func TestListModelsHandler_PricingResolution(t *testing.T) {
 
 	t.Run("include resolves provider, community, and null pricing", func(t *testing.T) {
 		w := httptest.NewRecorder()
-		req, err := http.NewRequest("GET", "/v1/models?include=pricing,deprecated", nil)
+		req, err := http.NewRequest("GET", "/v1/models?include=pricing", nil)
 		require.NoError(t, err)
 		r.ServeHTTP(w, req)
 		require.Equal(t, http.StatusOK, w.Code)

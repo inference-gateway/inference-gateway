@@ -104,10 +104,19 @@ func TestEstimateCost(t *testing.T) {
 	}
 }
 
+// TestEstimateCostFromModelsTable checks every USD-priced row of the committed
+// table prices, so a sync can't ship a rate the cost estimate rejects.
 func TestEstimateCostFromModelsTable(t *testing.T) {
-	pricing := Lookup("anthropic/claude-fable-5-2").Pricing
-	cost, ok := EstimateCost(pricing, TokenUsage{Input: 1_000_000, Output: 1_000_000})
-	assert.True(t, ok)
-	assert.Positive(t, cost.Input)
-	assert.Positive(t, cost.Output)
+	priced := 0
+	for provider, catalog := range catalogs() {
+		for model, meta := range catalog.rows {
+			if !isPerTokenUSD(meta.Pricing) {
+				continue
+			}
+			_, ok := EstimateCost(meta.Pricing, TokenUsage{Input: 1, Output: 1})
+			assert.True(t, ok, "%s/%s", provider, model)
+			priced++
+		}
+	}
+	assert.Positive(t, priced)
 }
