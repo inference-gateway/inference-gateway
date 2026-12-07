@@ -54,6 +54,11 @@ func expectRequestAndTokenMetrics(telemetry *mocks.MockOpenTelemetry) {
 // TestTelemetryRecordsCost asserts a priced model's usage, including cached
 // prompt tokens, is recorded at the models.dev rates.
 func TestTelemetryRecordsCost(t *testing.T) {
+	cacheRead := "0.0000003"
+	pricing := communityPricing("0.000003", "0.000015")
+	pricing.CacheReadPerToken = &cacheRead
+	t.Cleanup(modelsdev.Stub(map[string]modelsdev.Entry{pricedGatewayModel: {Pricing: pricing}}))
+
 	ctrl := gomock.NewController(t)
 	telemetry := mocks.NewMockOpenTelemetry(ctrl)
 	expectRequestAndTokenMetrics(telemetry)

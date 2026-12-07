@@ -5,10 +5,12 @@ import (
 
 	assert "github.com/stretchr/testify/assert"
 
+	modelsdev "github.com/inference-gateway/inference-gateway/providers/modelsdev"
 	types "github.com/inference-gateway/inference-gateway/providers/types"
 )
 
 func TestFilterModels(t *testing.T) {
+	t.Cleanup(modelsdev.Stub(map[string]modelsdev.Entry{"minimax/MiniMax-M2": {Status: modelsdev.StatusDeprecated}}))
 	models := []types.Model{
 		{ID: "openai/gpt-nonexistent"},
 		{ID: "groq/llama-3.3-70b"},

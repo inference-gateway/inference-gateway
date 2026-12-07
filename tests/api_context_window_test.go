@@ -17,9 +17,12 @@ import (
 	config "github.com/inference-gateway/inference-gateway/config"
 	logger "github.com/inference-gateway/inference-gateway/internal/platform/logger"
 	constants "github.com/inference-gateway/inference-gateway/providers/constants"
+	modelsdev "github.com/inference-gateway/inference-gateway/providers/modelsdev"
 	registry "github.com/inference-gateway/inference-gateway/providers/registry"
 	types "github.com/inference-gateway/inference-gateway/providers/types"
 )
+
+const gpt4oCommunityContextWindow = 128000
 
 // newContextWindowRouter builds a models router whose mock client forwards
 // every request to the given test server: self-proxy calls (relative URLs) by
@@ -108,6 +111,10 @@ func modelsByID(t *testing.T, body []byte) map[string]map[string]any {
 }
 
 func TestListModelsHandler_ContextWindowResolution(t *testing.T) {
+	t.Cleanup(modelsdev.Stub(map[string]modelsdev.Entry{
+		"openai/gpt-4o": {ContextWindow: &modelsdev.ContextWindow{Context: gpt4oCommunityContextWindow}},
+	}))
+
 	mux := http.NewServeMux()
 	writeJSON := func(w http.ResponseWriter, payload string) {
 		w.Header().Set("Content-Type", "application/json")
@@ -145,7 +152,7 @@ func TestListModelsHandler_ContextWindowResolution(t *testing.T) {
 
 	t.Run("include resolves runtime, provider, community, and null windows", func(t *testing.T) {
 		w := httptest.NewRecorder()
-		req, err := http.NewRequest("GET", "/v1/models?include=context_window,deprecated", nil)
+		req, err := http.NewRequest("GET", "/v1/models?include=context_window", nil)
 		require.NoError(t, err)
 		r.ServeHTTP(w, req)
 		require.Equal(t, http.StatusOK, w.Code)
@@ -157,7 +164,7 @@ func TestListModelsHandler_ContextWindowResolution(t *testing.T) {
 			"llamacpp/qwen3-coder":   {"tokens": float64(32768), "source": "runtime"},
 			"ollama/llama3":          {"tokens": float64(8192), "source": "runtime"},
 			"mistral/mistral-large":  {"tokens": float64(32768), "source": "provider"},
-			"openai/gpt-4o":          {"tokens": float64(128000), "source": "community"},
+			"openai/gpt-4o":          {"tokens": float64(gpt4oCommunityContextWindow), "source": "community"},
 			"openai/gpt-nonexistent": nil,
 		}
 		for id, want := range expected {

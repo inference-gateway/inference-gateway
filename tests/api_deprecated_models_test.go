@@ -9,9 +9,12 @@ import (
 	require "github.com/stretchr/testify/require"
 
 	constants "github.com/inference-gateway/inference-gateway/providers/constants"
+	modelsdev "github.com/inference-gateway/inference-gateway/providers/modelsdev"
 )
 
 func TestListModelsHandler_DeprecatedModels(t *testing.T) {
+	t.Cleanup(modelsdev.Stub(map[string]modelsdev.Entry{"minimax/MiniMax-M2": {Status: modelsdev.StatusDeprecated}}))
+
 	mux := http.NewServeMux()
 	mux.HandleFunc("/proxy/minimax/models", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")

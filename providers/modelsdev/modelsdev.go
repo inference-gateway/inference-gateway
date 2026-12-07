@@ -13,9 +13,9 @@ import (
 	types "github.com/inference-gateway/inference-gateway/providers/types"
 )
 
-// deprecatedStatus is the models.dev lifecycle status of a model the vendor
+// StatusDeprecated is the models.dev lifecycle status of a model the vendor
 // has retired from its catalog but may still serve.
-const deprecatedStatus = "deprecated"
+const StatusDeprecated = "deprecated"
 
 // maxVariants is the most name variants modelVariants derives from one model.
 const maxVariants = 6
@@ -61,7 +61,7 @@ type Metadata struct {
 
 // Deprecated reports whether models.dev marks the model as deprecated.
 func (m Metadata) Deprecated() bool {
-	return m.status == deprecatedStatus
+	return m.status == StatusDeprecated
 }
 
 // Catalog is one provider's share of the table. rows holds the table entries by
@@ -80,6 +80,16 @@ var catalogs = sync.OnceValue(func() map[types.Provider]Catalog {
 	_ = json.Unmarshal(modelsJSON, &entries)
 	return group(entries)
 })
+
+// Stub replaces the table with entries until the returned restore runs, so a
+// test pins its own rows instead of whichever rows models.dev carries this
+// week. Call it before the test's lookups start on other goroutines.
+func Stub(entries map[string]Entry) (restore func()) {
+	previous := catalogs
+	stubbed := group(entries)
+	catalogs = func() map[types.Provider]Catalog { return stubbed }
+	return func() { catalogs = previous }
+}
 
 // group splits "<provider>/<model>" rows into per-provider catalogs of
 // pre-rendered, pre-resolved metadata.

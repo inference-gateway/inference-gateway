@@ -2,12 +2,14 @@ package transformers
 
 import (
 	"encoding/json"
+	"os"
 	"testing"
 
 	assert "github.com/stretchr/testify/assert"
 	require "github.com/stretchr/testify/require"
 
 	constants "github.com/inference-gateway/inference-gateway/providers/constants"
+	modelsdev "github.com/inference-gateway/inference-gateway/providers/modelsdev"
 	types "github.com/inference-gateway/inference-gateway/providers/types"
 )
 
@@ -26,8 +28,33 @@ const (
 	glmACreated                 int64 = 1789009200
 	glmBCreated                 int64 = 1785164400
 
-	groqLlamaContextWindow = 131072
+	groqLlamaContextWindow      = 131072
+	communityLlamaContextWindow = 8192
+	gpt4oContextWindow          = 128000
 )
+
+// communityTable stands in for the models.dev table: the weekly sync drops
+// retired models, so the tests pin fixture rows instead of models.dev's.
+var communityTable = map[string]modelsdev.Entry{
+	"google/gemini-2.5-pro":        {ReleaseDate: "2025-06-17"},
+	"cohere/command-a-03-2025":     {ReleaseDate: "2025-03-13"},
+	"nvidia/google/gemma-3-12b-it": {ReleaseDate: "2025-03-12"},
+	"deepseek/deepseek-flash":      {ReleaseDate: "2026-10-17"},
+	"groq/llama-3.3-70b-versatile": {ContextWindow: &modelsdev.ContextWindow{Context: communityLlamaContextWindow}},
+	"openai/gpt-4o": {
+		Pricing:       &types.Pricing{Currency: pricingCurrency, InputPerToken: "0.0000025", OutputPerToken: "0.00001", Source: types.PricingSourceCommunity},
+		ContextWindow: &modelsdev.ContextWindow{Context: gpt4oContextWindow},
+		Modalities:    &types.ModelModalities{Input: []types.Modality{types.ModalityText, types.ModalityImage}, Output: []types.Modality{types.ModalityText}},
+		ReleaseDate:   "2024-05-13",
+	},
+	"openai/gpt-6-luna": {Modalities: &types.ModelModalities{Input: []types.Modality{types.ModalityText}, Output: []types.Modality{types.ModalityText, types.ModalityDecisions}}},
+	"openai/gpt-6-sol":  {Modalities: &types.ModelModalities{Input: []types.Modality{types.ModalityText}, Output: []types.Modality{types.ModalityText}}},
+}
+
+func TestMain(m *testing.M) {
+	modelsdev.Stub(communityTable)
+	os.Exit(m.Run())
+}
 
 // TestTransformFillsCreated decodes raw upstream listings and checks created
 // resolves in order: upstream created, then RFC3339 created_at, then the
@@ -217,7 +244,7 @@ func TestTransformResolvesOutputModalities(t *testing.T) {
 
 	overridden := transformOne(t, constants.OpenaiID, `{"data":[{"id":"gpt-6-luna"}]}`)
 	require.NotNil(t, overridden.Modalities)
-	assert.Contains(t, overridden.Modalities.Output, types.ModalityDecisions, "the overrides table marks gpt-6-luna as a decision model")
+	assert.Contains(t, overridden.Modalities.Output, types.ModalityDecisions, "the table marks gpt-6-luna as a decision model")
 
 	chat := transformOne(t, constants.OpenaiID, `{"data":[{"id":"gpt-6-sol"}]}`)
 	require.NotNil(t, chat.Modalities)

@@ -9,9 +9,20 @@ import (
 	require "github.com/stretchr/testify/require"
 
 	constants "github.com/inference-gateway/inference-gateway/providers/constants"
+	modelsdev "github.com/inference-gateway/inference-gateway/providers/modelsdev"
+	types "github.com/inference-gateway/inference-gateway/providers/types"
 )
 
 func TestListModelsHandler_ModalitiesResolution(t *testing.T) {
+	text := []types.Modality{types.ModalityText}
+	audio := []types.Modality{types.ModalityAudio}
+	t.Cleanup(modelsdev.Stub(map[string]modelsdev.Entry{
+		"openai/tts-1":                 {Status: modelsdev.StatusDeprecated, Modalities: &types.ModelModalities{Input: text, Output: audio}},
+		"openai/whisper-1":             {Status: modelsdev.StatusDeprecated, Modalities: &types.ModelModalities{Input: audio, Output: text}},
+		"openai/gpt-5":                 {Modalities: &types.ModelModalities{Input: text, Output: text}},
+		"ollama_cloud/deepseek-v4-pro": {Modalities: &types.ModelModalities{Input: text, Output: text}},
+	}))
+
 	mux := http.NewServeMux()
 	writeJSON := func(w http.ResponseWriter, payload string) {
 		w.Header().Set("Content-Type", "application/json")
@@ -32,7 +43,7 @@ func TestListModelsHandler_ModalitiesResolution(t *testing.T) {
 	providerCfg := contextWindowProviderConfig(server.URL, constants.OpenaiID, constants.OllamaCloudID)
 	r := newContextWindowRouter(t, server, providerCfg)
 
-	t.Run("include resolves overlay, normalized, and null modalities for deprecated speech models too", func(t *testing.T) {
+	t.Run("include resolves table, date-pinned, tagged, and null modalities for deprecated speech models too", func(t *testing.T) {
 		w := httptest.NewRecorder()
 		req, err := http.NewRequest("GET", "/v1/models?include=modalities,deprecated", nil)
 		require.NoError(t, err)
@@ -43,7 +54,7 @@ func TestListModelsHandler_ModalitiesResolution(t *testing.T) {
 		require.Len(t, models, 5)
 
 		tts, ok := models["openai/tts-1"]["modalities"].(map[string]any)
-		require.True(t, ok, "overlay-covered speech models must resolve modalities")
+		require.True(t, ok, "deprecated speech models must resolve modalities")
 		assert.Equal(t, []any{"text"}, tts["input"])
 		assert.Equal(t, []any{"audio"}, tts["output"], "text-to-speech models must be audio-out")
 
