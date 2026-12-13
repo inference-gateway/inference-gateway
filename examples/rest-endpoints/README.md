@@ -147,7 +147,7 @@ answers `502`/`504` first.
 
 ```bash
 curl http://localhost:8080/v1/images/generations -H 'Content-Type: application/json' -d '{
-  "model": "openai/gpt-image-2",
+  "model": "openai/gpt-image-2.6-flare",
   "prompt": "A mountain lake at sunset",
   "quality": "low"
 }' | jq -r '.data[0].b64_json' | base64 -d > lake.png
@@ -160,7 +160,7 @@ Multipart upload with `image`, `prompt` and optional `mask`, `n`, `size`, `quali
 
 ```bash
 curl 'http://localhost:8080/v1/images/edits?provider=openai' \
-  -F image=@lake.png -F prompt='Add a flock of birds to the sky' -F model=gpt-image-2 | jq 'del(.data[].b64_json)'
+  -F image=@lake.png -F prompt='Add a flock of birds to the sky' -F model=gpt-image-2.6-flare | jq 'del(.data[].b64_json)'
 ```
 
 ## Speech - `POST /v1/audio/speech`

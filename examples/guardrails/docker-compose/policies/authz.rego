@@ -12,9 +12,9 @@ package guardrails
 # the same request with different values, OPA raises a complete-rule conflict.
 
 # Restrict an expensive model to a single group.
-# Members outside "ml-eng" are blocked from openai/gpt-4o.
-main := {"action": "block", "message": "openai/gpt-4o is restricted to the ml-eng group"} if {
-	input.request.model == "openai/gpt-4o"
+# Members outside "ml-eng" are blocked from openai/gpt-5.6.
+main := {"action": "block", "message": "openai/gpt-5.6 is restricted to the ml-eng group"} if {
+	input.request.model == "openai/gpt-5.6"
 	input.identity # only enforce for authenticated callers
 	not group_allowed
 }

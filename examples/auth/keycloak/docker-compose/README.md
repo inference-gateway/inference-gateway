@@ -137,7 +137,7 @@ exercise a real completion, add a provider key to `.env` (for example
 curl -s http://localhost:8080/v1/chat/completions \
   -H "Authorization: Bearer ${TOKEN}" \
   -H "Content-Type: application/json" \
-  -d '{"model": "deepseek/deepseek-v4-flash", "messages": [{"role": "user", "content": "Hello!"}]}'
+  -d '{"model": "deepseek/deepseek-flash", "messages": [{"role": "user", "content": "Hello!"}]}'
 ```
 
 ## Attributing metrics to a team
@@ -153,7 +153,7 @@ is still metered - then read the gateway's metrics:
 curl -s http://localhost:8080/v1/chat/completions \
   -H "Authorization: Bearer ${TOKEN}" \
   -H "Content-Type: application/json" \
-  -d '{"model": "deepseek/deepseek-v4-flash", "messages": [{"role": "user", "content": "Hello!"}]}'
+  -d '{"model": "deepseek/deepseek-flash", "messages": [{"role": "user", "content": "Hello!"}]}'
 
 curl -s http://localhost:9464/metrics | grep 'team="platform"'
 ```

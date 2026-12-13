@@ -225,7 +225,7 @@ Image generation (requires `IMAGES_ENABLED=true`):
 ```bash
 curl -X POST http://localhost:8080/v1/images/generations \
   -d '{
-    "model": "openai/gpt-image-2",
+    "model": "openai/gpt-image-2.6-flare",
     "prompt": "A pirate ship sailing into a neon sunset",
     "n": 1,
     "size": "1024x1024"

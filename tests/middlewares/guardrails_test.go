@@ -350,7 +350,7 @@ func TestGuardrailsMiddleware_ExamplePolicyBlocks(t *testing.T) {
 				Method:   "POST",
 				Path:     "/v1/chat/completions",
 				Phase:    guardrails.PhasePreCall,
-				Request:  &guardrails.Req{Body: `{"model":"openai/gpt-4o","messages":[]}`, Model: "openai/gpt-4o"},
+				Request:  &guardrails.Req{Body: `{"model":"openai/gpt-5.6","messages":[]}`, Model: "openai/gpt-5.6"},
 				Identity: tt.identity,
 			})
 			assert.NoError(t, err)
