@@ -71,7 +71,7 @@ then
 
 ```text
 X-Selected-Provider: openai
-X-Selected-Model: gpt-4o-mini
+X-Selected-Model: gpt-5.4-mini
 ```
 
 Round-robin state is per gateway replica, so the rotation order is per replica,

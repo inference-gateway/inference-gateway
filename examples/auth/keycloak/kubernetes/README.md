@@ -91,7 +91,7 @@ This example demonstrates Keycloak (OIDC) authentication with the Inference Gate
    curl -k --resolve api.inference-gateway.local:8443:127.0.0.1 \
      -H "Authorization: Bearer ${TOKEN}" \
      -H "Content-Type: application/json" \
-     -d '{"model": "openai/gpt-4o", "messages": [{"role": "user", "content": "Hello!"}]}' \
+     -d '{"model": "openai/gpt-5.6", "messages": [{"role": "user", "content": "Hello!"}]}' \
      https://api.inference-gateway.local:8443/v1/chat/completions
 
    kubectl -n inference-gateway port-forward svc/inference-gateway 9464:9464 &

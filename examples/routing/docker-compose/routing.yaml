@@ -28,10 +28,10 @@ models:
       - provider: groq
         model: openai/gpt-oss-120b
       - provider: openai
-        model: gpt-4o-mini
+        model: gpt-5.4-mini
   cheap-chat:
     deployments:
       - provider: openai
-        model: gpt-4o-mini
+        model: gpt-5.4-mini
       - provider: groq
         model: openai/gpt-oss-20b

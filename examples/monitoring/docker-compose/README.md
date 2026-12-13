@@ -93,7 +93,7 @@ Scrapes gateway metrics every 5 seconds:
 curl -X POST http://localhost:8080/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "deepseek/deepseek-v4-flash",
+    "model": "deepseek/deepseek-flash",
     "messages": [
       {"role": "user", "content": "What files are in the current directory?"}
     ],
@@ -132,7 +132,7 @@ Send one chat completion:
 curl -X POST http://localhost:8080/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "deepseek/deepseek-v4-flash",
+    "model": "deepseek/deepseek-flash",
     "messages": [
       {"role": "user", "content": "Say hi in five words."}
     ]
@@ -142,7 +142,7 @@ curl -X POST http://localhost:8080/v1/chat/completions \
 Every request except `/health` and `/v1/metrics` opens an `inference-gateway` server
 span. The telemetry middleware annotates it with the provider and request model that
 served the call: `gen_ai.provider.name` (e.g. `deepseek`) and `gen_ai.request.model`
-(`deepseek/deepseek-v4-flash`) appear in the span's attributes. Failed requests carry
+(`deepseek/deepseek-flash`) appear in the span's attributes. Failed requests carry
 `error.type` (the HTTP status) and are marked as errors.
 
 ### Tool-call walkthrough (MCP)
@@ -155,7 +155,7 @@ the same trace:
 curl -X POST http://localhost:8080/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "deepseek/deepseek-v4-flash",
+    "model": "deepseek/deepseek-flash",
     "messages": [
       {"role": "system", "content": "You are a helpful assistant."},
       {"role": "user", "content": "What time is it right now?"}

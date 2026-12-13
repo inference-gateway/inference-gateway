@@ -68,7 +68,7 @@ the model echoes back the placeholder:
 ```bash
 curl -X POST http://localhost:8080/v1/chat/completions \
   -H 'Content-Type: application/json' \
-  -d '{"model":"openai/gpt-4o","messages":[{"role":"user","content":"Repeat this verbatim: api_key: sk-1234567890abcdef and mail me at alice@example.com"}]}'
+  -d '{"model":"openai/gpt-5.6","messages":[{"role":"user","content":"Repeat this verbatim: api_key: sk-1234567890abcdef and mail me at alice@example.com"}]}'
 ```
 
 A secret the provider emits is redacted on `post_call` before the client sees it - note
@@ -77,7 +77,7 @@ the request must not use streaming, since `post_call` only covers non-streaming 
 ```bash
 curl -X POST http://localhost:8080/v1/chat/completions \
   -H 'Content-Type: application/json' \
-  -d '{"model":"openai/gpt-4o","messages":[{"role":"user","content":"Write an example HTTP Authorization header with a bearer token."}]}'
+  -d '{"model":"openai/gpt-5.6","messages":[{"role":"user","content":"Write an example HTTP Authorization header with a bearer token."}]}'
 ```
 
 The email in the first request survives: the detectors flag it but only redact secrets
@@ -92,7 +92,7 @@ rules do not match (default allow).
 
 ```rego
 main := {"action": "block", "message": "restricted to the ml-eng group"} if {
-    input.request.model == "openai/gpt-4o"
+    input.request.model == "openai/gpt-5.6"
     input.identity
     not group_allowed
 }
@@ -145,8 +145,8 @@ structured input the policies see (`guardrails.Input`) and expects
   "path": "/v1/chat/completions",
   "phase": "pre_call",
   "request": {
-    "body": "{\"model\":\"openai/gpt-4o\",\"messages\":[...]}",
-    "model": "openai/gpt-4o"
+    "body": "{\"model\":\"openai/gpt-5.6\",\"messages\":[...]}",
+    "model": "openai/gpt-5.6"
   },
   "identity": { "sub": "user-1", "groups": ["ml-eng"] }
 }
@@ -175,7 +175,7 @@ gateway honour an external block, which no policy can override:
 BLOCK=1 docker compose up
 curl -X POST http://localhost:8080/v1/chat/completions \
   -H 'Content-Type: application/json' \
-  -d '{"model":"openai/gpt-4o","messages":[{"role":"user","content":"hello"}]}'
+  -d '{"model":"openai/gpt-5.6","messages":[{"role":"user","content":"hello"}]}'
 # {"error":"request blocked by guardrails","message":"refused by the external guardrail service"}
 ```
 
@@ -195,7 +195,7 @@ Blocked request (contains the sample `4111` prefix):
 ```bash
 curl -X POST http://localhost:8080/v1/chat/completions \
   -H 'Content-Type: application/json' \
-  -d '{"model":"openai/gpt-4o","messages":[{"role":"user","content":"card 4111 1111 1111 1111"}]}'
+  -d '{"model":"openai/gpt-5.6","messages":[{"role":"user","content":"card 4111 1111 1111 1111"}]}'
 ```
 
 Edit or add `.rego` files under `policies/` and restart to change enforcement.
