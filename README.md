@@ -877,6 +877,9 @@ inside. Each domain folder has one README and one subfolder per tool - the
   ([docker-compose](examples/tools/mcp-client/docker-compose/README.md))
 - [Agent](examples/agent/README.md) - a logs-analyzer agent built on the SDK
   ([kubernetes](examples/agent/kubernetes/README.md))
+- [Local engines](examples/local-engines/README.md) - the provider-less
+  `local/qwen3-tts`, `local/whisper-tiny` and `local/musetalk` models
+  ([docker-compose](examples/local-engines/docker-compose/README.md))
 - [REST endpoints](examples/rest-endpoints/README.md) - curl examples for the
   standard endpoints
 

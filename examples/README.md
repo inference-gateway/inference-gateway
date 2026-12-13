@@ -18,6 +18,7 @@ each flavour folder carries the full walkthrough.
 | [TLS](tls/)                       | TLS termination, and mutual TLS under `mtls/`            | [kubernetes (tls)](tls/kubernetes/README.md), [compose (mtls)](tls/mtls/docker-compose/README.md), [kubernetes (mtls)](tls/mtls/kubernetes/README.md) |
 | [Tools](tools/)                   | Function calling and MCP client-declared tools           | [agent (compose)](tools/agent/docker-compose/README.md), [mcp-client (compose)](tools/mcp-client/docker-compose/README.md)                            |
 | [Agent](agent/)                   | A bespoke agent workload built on the gateway SDK        | [kubernetes](agent/kubernetes/README.md)                                                                                                              |
+| [Local engines](local-engines/)   | Built-in speech, transcription and lip-sync models       | [compose](local-engines/docker-compose/README.md)                                                                                                     |
 | [REST endpoints](rest-endpoints/) | curl against every endpoint                              | [README](rest-endpoints/README.md)                                                                                                                    |
 
 ## Prerequisites
