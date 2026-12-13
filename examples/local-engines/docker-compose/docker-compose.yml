@@ -1,0 +1,17 @@
+---
+services:
+  inference-gateway:
+    image: ghcr.io/inference-gateway/inference-gateway:latest
+    environment:
+      - AUDIO_ENABLED=true
+      - AUDIO_LOCAL_AUTO_DOWNLOAD=true
+      - TRANSCRIPTIONS_ENABLED=true
+    ports:
+      - '8080:8080'
+    volumes:
+      - infer-cache:/home/nonroot
+    pull_policy: always
+    restart: unless-stopped
+
+volumes:
+  infer-cache:

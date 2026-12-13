@@ -37,6 +37,28 @@ curl http://localhost:8080/v1/models
 curl 'http://localhost:8080/v1/models?provider=openai&include=context_window,pricing,modalities' | jq .
 ```
 
+- `?input_modalities=` / `?output_modalities=` keep models whose modalities contain every listed value (`audio`,
+  `decisions`, `image`, `text`, `video`). An unknown value answers `400`. Models with unknown modalities never match a
+  filter.
+
+```bash
+curl 'http://localhost:8080/v1/models?input_modalities=audio&output_modalities=text' | jq '.data[].id'
+```
+
+- `?provider=local` lists only the built-in engines whose API is enabled (`local/qwen3-tts`, `local/whisper-tiny`,
+  `local/musetalk`), with `"served_by": "local"`.
+
+```bash
+curl 'http://localhost:8080/v1/models?provider=local&include=modalities' | jq .
+```
+
+- `?include=deprecated` also lists models models.dev marks as deprecated, which are hidden by default. It adds no
+  field.
+
+```bash
+curl 'http://localhost:8080/v1/models?provider=openai&include=deprecated' | jq '.data[].id'
+```
+
 ## Chat completions
 
 ```bash
@@ -155,6 +177,32 @@ curl http://localhost:8080/v1/audio/speech -H 'Content-Type: application/json' -
 }' -o speech.mp3
 ```
 
+## Transcriptions - `POST /v1/audio/transcriptions`
+
+Needs `TRANSCRIPTIONS_ENABLED=true`. Served only by the built-in `local/whisper-tiny` engine, which downloads
+`whisper-cli` and its model on first start and answers `503` with `Retry-After` until they are ready. Multipart upload
+with `file` (`flac`, `mp3`, `ogg` or `wav`, named by its extension) and optional `language` (ISO 639-1), `prompt` and
+`temperature` (0 to 1). Streaming is not supported.
+
+```bash
+curl http://localhost:8080/v1/audio/transcriptions -F file=@speech.wav -F model=local/whisper-tiny | jq .
+```
+
+`response_format` is `json` (default, `{"text": ...}`), `text`, `srt`, `vtt` or `verbose_json`:
+
+```bash
+curl http://localhost:8080/v1/audio/transcriptions -F file=@speech.wav -F model=local/whisper-tiny \
+  -F response_format=srt
+```
+
+`timestamp_granularities[]` (`segment` and/or `word`) needs `verbose_json` - sent with any other format it answers `400`. Without it
+`verbose_json` lists the segments only:
+
+```bash
+curl http://localhost:8080/v1/audio/transcriptions -F file=@speech.wav -F model=local/whisper-tiny \
+  -F response_format=verbose_json -F 'timestamp_granularities[]=word' -F 'timestamp_granularities[]=segment' | jq .
+```
+
 ## Sound effects - `POST /v1/audio/sfx`
 
 Needs `AUDIO_ENABLED=true`. Served by `elevenlabs` and `mirelo`. Set `video` (https URL or `data:video/...` URI) to
@@ -193,6 +241,9 @@ curl http://localhost:8080/v1/videos \
 curl http://localhost:8080/v1/videos/elevenlabs:gen_abc123 | jq .status
 curl http://localhost:8080/v1/videos/elevenlabs:gen_abc123/content -o video.mp4
 ```
+
+`local/musetalk` needs its engine and weights installed first - see the [local engines](../local-engines/README.md)
+example.
 
 ## Provider passthrough - `/proxy/{provider}/{path...}`
 
