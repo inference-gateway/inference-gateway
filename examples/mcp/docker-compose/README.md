@@ -179,7 +179,7 @@ curl -X POST http://localhost:8080/v1/chat/completions -d '{
 
 Notice the file was created in filesystem-data directory.
 
-### Example 6: Directory Management
+### Example 6: Nested Paths
 
 ```bash
 curl -X POST http://localhost:8080/v1/chat/completions -d '{
@@ -191,13 +191,13 @@ curl -X POST http://localhost:8080/v1/chat/completions -d '{
     },
     {
       "role": "user",
-      "content": "Create a directory called projects, then create a subdirectory called mcp-demo, and list the contents of the projects directory."
+      "content": "Write a file at projects/mcp-demo/readme.txt with a short description of this demo, then read it back to me."
     }
   ]
 }'
 ```
 
-### Example 7: File Information and Management
+### Example 7: Read, Create and Delete
 
 ```bash
 curl -X POST http://localhost:8080/v1/chat/completions -d '{
@@ -209,7 +209,7 @@ curl -X POST http://localhost:8080/v1/chat/completions -d '{
     },
     {
       "role": "user",
-      "content": "Check if a file called config.json exists, and if not, create it with some sample JSON configuration data. Then show me the file information."
+      "content": "Read config.json. If the read fails, create it with some sample JSON configuration data and read it back. Then delete it."
     }
   ]
 }'
