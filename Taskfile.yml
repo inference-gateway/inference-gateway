@@ -40,6 +40,7 @@ tasks:
       - go run cmd/generate/main.go -type Env -output examples/monitoring/docker-compose/.env.example
       - go run cmd/generate/main.go -type Env -output examples/guardrails/docker-compose/.env.example
       - go run cmd/generate/main.go -type Env -output examples/routing/docker-compose/.env.example
+      - go run cmd/generate/main.go -type Env -output examples/model-policy/docker-compose/.env.example
       - go run cmd/generate/main.go -type MCPWrap -output internal/mcp/mcp-schema.openapi.yaml
       - '{{.OAPI_CODEGEN}} --config=.oapi-codegen.mcp.yaml -o internal/mcp/generated_types.go internal/mcp/mcp-schema.openapi.yaml'
       - gofmt -r 'interface{} -> any' -w internal/mcp/generated_types.go

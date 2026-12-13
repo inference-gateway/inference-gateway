@@ -864,6 +864,9 @@ inside. Each domain folder has one README and one subfolder per tool - the
   [kubernetes](examples/hybrid/kubernetes/README.md))
 - [Routing](examples/routing/README.md) - round-robin model pools
   ([docker-compose](examples/routing/docker-compose/README.md))
+- [Model policy](examples/model-policy/README.md) - `ALLOWED_MODELS` /
+  `DISALLOWED_MODELS` model access lists
+  ([docker-compose](examples/model-policy/docker-compose/README.md))
 - [Monitoring](examples/monitoring/README.md) - Prometheus and Grafana
   ([docker-compose](examples/monitoring/docker-compose/README.md),
   [kubernetes](examples/monitoring/kubernetes/README.md))
