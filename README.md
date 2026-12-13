@@ -310,7 +310,7 @@ curl -fsSL https://raw.githubusercontent.com/inference-gateway/inference-gateway
 **Install specific version:**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/inference-gateway/inference-gateway/main/install.sh | VERSION=v0.22.3 bash
+curl -fsSL https://raw.githubusercontent.com/inference-gateway/inference-gateway/main/install.sh | VERSION=v0.71.3 bash
 ```
 
 **Install to custom directory:**
@@ -328,6 +328,7 @@ curl -fsSL https://raw.githubusercontent.com/inference-gateway/inference-gateway
 - Automatically detects your operating system (Linux/macOS) and architecture (x86_64/arm64/armv7)
 - Downloads the appropriate binary and `checksums.txt` from GitHub releases
 - Verifies the `checksums.txt` Sigstore signature with `cosign` when it is installed (and warns when it is not)
+- With `cosign` installed, refuses releases older than v0.26.1 - they ship no `checksums.txt.sigstore.json` to verify
 - Refuses to install when the archive's sha256 does not match `checksums.txt`
 - Extracts and installs to `/usr/local/bin` (or custom directory)
 - Verifies the installation
