@@ -8,6 +8,6 @@ requires it.
   terminated at the Gateway API (kubernetes flavour)
 - [Mutual TLS](mtls/) - a client certificate required by the gateway, and one
   presented to the upstream provider ([docker-compose](mtls/docker-compose/README.md),
-  [kubernetes](mtls/kubernetes/README.md) - the kubernetes one is the only
-  example without the [operator](https://github.com/inference-gateway/operator),
-  which has no client-CA field yet)
+  [kubernetes](mtls/kubernetes/README.md) - an [operator](https://github.com/inference-gateway/operator)
+  `Gateway` with `spec.server.tls.clientCARef`, called from a curl client pod
+  inside the cluster)
