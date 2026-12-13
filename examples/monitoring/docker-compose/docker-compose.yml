@@ -78,7 +78,7 @@ services:
   # is fully traced; see the Tracing section in the README.
   mcp-time-server:
     build:
-      context: ../mcp/docker-compose/time-server
+      context: ../../mcp/docker-compose/time-server
       dockerfile: Dockerfile
     restart: unless-stopped
     networks:
