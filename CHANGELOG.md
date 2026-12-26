@@ -2,6 +2,31 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.71.4](https://github.com/inference-gateway/inference-gateway/compare/v0.71.3...v0.71.4) (2026-12-26)
+
+### 👷 CI
+
+* set up orchestrators from repos.yaml ([#1027](https://github.com/inference-gateway/inference-gateway/issues/1027)) ([c179855](https://github.com/inference-gateway/inference-gateway/commit/c179855c9a49a85fd053f74882c1b4b6b6b19020))
+
+### 📚 Documentation
+
+* **examples:** add a model access policy example ([#1021](https://github.com/inference-gateway/inference-gateway/issues/1021)) ([42f79e2](https://github.com/inference-gateway/inference-gateway/commit/42f79e298d84f9025772d31945cca6dafb0cad95))
+* **examples:** add local engines example and model listing filters ([#1020](https://github.com/inference-gateway/inference-gateway/issues/1020)) ([2f5b562](https://github.com/inference-gateway/inference-gateway/commit/2f5b562eba96f38948f639e91c30b93a2ad17d6a))
+* **examples:** fix monitoring time server path and metrics endpoint ([#1015](https://github.com/inference-gateway/inference-gateway/issues/1015)) ([e54f415](https://github.com/inference-gateway/inference-gateway/commit/e54f41518152c0161b539d28a558fc3b40615d13))
+* **examples:** fix stale mcp compose prompts and mtls operator claim ([#1018](https://github.com/inference-gateway/inference-gateway/issues/1018)) ([ff8c72f](https://github.com/inference-gateway/inference-gateway/commit/ff8c72f64c21d24cc8a96fe13ba2c666f0baad80))
+* **readme:** pin a cosign-verifiable release in the install example ([#1016](https://github.com/inference-gateway/inference-gateway/issues/1016)) ([6f91fba](https://github.com/inference-gateway/inference-gateway/commit/6f91fba754d58bbe28a4eb065463e7af4be78f46))
+* **readme:** scope the team label to telemetry middleware series ([#1017](https://github.com/inference-gateway/inference-gateway/issues/1017)) ([d809c75](https://github.com/inference-gateway/inference-gateway/commit/d809c757e1d1b49a4fac20cb27b683d88e918362)), closes [#1008](https://github.com/inference-gateway/inference-gateway/issues/1008)
+* replace deprecated model ids in README and examples ([#1019](https://github.com/inference-gateway/inference-gateway/issues/1019)) ([cbc9baa](https://github.com/inference-gateway/inference-gateway/commit/cbc9baa5c7369a8f2cc51fa00bd9a13d42b409b3))
+
+### 🔧 Miscellaneous
+
+* **deps:** bump github.com/open-policy-agent/opa ([#1024](https://github.com/inference-gateway/inference-gateway/issues/1024)) ([2c3265b](https://github.com/inference-gateway/inference-gateway/commit/2c3265b1153d9f5c825c4cc78812baa29df8ff8c))
+* **deps:** bump hono in /examples/mcp/docker-compose/pizza-server ([#1028](https://github.com/inference-gateway/inference-gateway/issues/1028)) ([a9729e2](https://github.com/inference-gateway/inference-gateway/commit/a9729e25e4b3d24408444551ef5304636629e658))
+* **deps:** bump peter-evans/create-pull-request ([#1025](https://github.com/inference-gateway/inference-gateway/issues/1025)) ([f33c8ea](https://github.com/inference-gateway/inference-gateway/commit/f33c8ea755e823a2382429dfb8800f8ca790c41d))
+* **deps:** bump the gomod group with 7 updates ([#1022](https://github.com/inference-gateway/inference-gateway/issues/1022)) ([1447dd8](https://github.com/inference-gateway/inference-gateway/commit/1447dd8d1dee29284a8a09fda24d85258c9f6574))
+* **modelsdev:** sync the models.dev metadata table ([#1023](https://github.com/inference-gateway/inference-gateway/issues/1023)) ([41b2a8f](https://github.com/inference-gateway/inference-gateway/commit/41b2a8fb9ccb9c46dafc210f306422ec22079d20))
+* **modelsdev:** sync the models.dev metadata table ([#1026](https://github.com/inference-gateway/inference-gateway/issues/1026)) ([8698b72](https://github.com/inference-gateway/inference-gateway/commit/8698b7240e8537fd884b3ee6a05a6c291664570a))
+
 ## [0.71.3](https://github.com/inference-gateway/inference-gateway/compare/v0.71.2...v0.71.3) (2026-12-07)
 
 ### 🐛 Bug Fixes
