@@ -162,12 +162,12 @@ paths:
                         created: 1686935002
                         owned_by: 'openai'
                         served_by: 'openai'
-                      - id: 'openai/llama-3.3-70b-versatile'
+                      - id: 'groq/llama-3.3-70b-versatile'
                         object: 'model'
                         created: 1723651281
                         owned_by: 'groq'
                         served_by: 'groq'
-                      - id: 'cohere/claude-3-opus-20240229'
+                      - id: 'anthropic/claude-3-opus-20240229'
                         object: 'model'
                         created: 1708905600
                         owned_by: 'anthropic'
@@ -331,7 +331,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                error: "Unsupported include value: 'unsupported'. Supported values: pricing, context_window, modalities"
+                error: 'unknown include value "unsupported", supported: [context_window deprecated modalities pricing]'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '500':
@@ -500,7 +500,7 @@ paths:
         plain `/mcp`.
 
         Gated by `MCP_EXPOSE=true` (and `MCP_ENABLED=true`); otherwise the
-        gateway answers `403`. Gateway auth is global, so when `AUTH_ENABLE=true`
+        gateway answers `403`. Gateway auth is global, so when `AUTH_ENABLED=true`
         this endpoint requires a bearer token like every other route except
         `/health`.
 
@@ -1568,7 +1568,7 @@ components:
           schema:
             $ref: '#/components/schemas/Error'
           example:
-            error: 'The Responses API is not supported by this provider yet.'
+            error: 'The Responses API is not supported by this provider yet. Use /v1/chat/completions instead.'
     DecisionsNotSupported:
       description: |
         The selected provider does not implement the Decisions API. The
@@ -1626,7 +1626,7 @@ components:
           schema:
             $ref: '#/components/schemas/Error'
           example:
-            error: 'Transcription is not supported by this provider yet.'
+            error: 'Transcription is not supported by this provider yet. Use "local/whisper-tiny".'
     SFXNotSupported:
       description: |
         The selected provider does not implement the requested form of
@@ -1750,6 +1750,7 @@ components:
         - webwright
         - mirelo
         - local
+        - greenpt
       x-provider-configs:
         ollama:
           id: 'ollama'
@@ -2076,6 +2077,19 @@ components:
               name: 'retrieve_video'
               method: 'GET'
               endpoint: '/video-to-sfx/generations/{generation_id}'
+        greenpt:
+          id: 'greenpt'
+          url: 'https://api.greenpt.ai/v1'
+          auth_type: 'bearer'
+          endpoints:
+            models:
+              name: 'list_models'
+              method: 'GET'
+              endpoint: '/models'
+            chat:
+              name: 'chat_completions'
+              method: 'POST'
+              endpoint: '/chat/completions'
     ProviderSpecificResponse:
       type: object
       description: |
@@ -5939,6 +5953,16 @@ components:
                   env: 'MIRELO_API_KEY'
                   type: string
                   description: 'Mirelo API Key'
+                  secret: true
+                - name: greenpt_api_url
+                  env: 'GREENPT_API_URL'
+                  type: string
+                  default: 'https://api.greenpt.ai/v1'
+                  description: 'GreenPT API URL'
+                - name: greenpt_api_key
+                  env: 'GREENPT_API_KEY'
+                  type: string
+                  description: 'GreenPT API Key'
                   secret: true
           - routing:
               title: 'Routing'
