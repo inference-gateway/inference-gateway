@@ -70,6 +70,16 @@ curl http://localhost:8080/v1/chat/completions -H 'Content-Type: application/jso
 
 The model is `<provider>/<model>`. Add `"stream": true` (and `curl -N`) for SSE.
 
+Switching provider only changes the prefix, e.g. [GreenPT](https://docs.greenpt.ai/) with `GREENPT_API_KEY` set on
+the gateway:
+
+```bash
+curl http://localhost:8080/v1/chat/completions -H 'Content-Type: application/json' -d '{
+  "model": "greenpt/glm-5.3",
+  "messages": [{"role": "user", "content": "Hi"}]
+}' | jq .
+```
+
 ### Tool calls
 
 The model answers with `tool_calls` - run the tool yourself and send its result back as a `tool` message:
