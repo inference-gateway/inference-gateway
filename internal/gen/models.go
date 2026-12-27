@@ -33,6 +33,7 @@ var providerDirs = map[string]string{
 	"cohere":                "cohere",
 	"deepseek":              "deepseek",
 	"google":                "google",
+	"greenpt":               "greenpt",
 	"groq":                  "groq",
 	"minimax":               "minimax",
 	"mistral":               "mistral",
