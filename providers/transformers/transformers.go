@@ -22,6 +22,8 @@ func NewListModelsTransformer(provider types.Provider) constants.ListModelsTrans
 		return &ListModelsResponseElevenlabs{}
 	case constants.GoogleID:
 		return &ListModelsResponseGoogle{}
+	case constants.GreenptID:
+		return &ListModelsResponseGreenpt{}
 	case constants.GroqID:
 		return &ListModelsResponseGroq{}
 	case constants.LlamacppID:

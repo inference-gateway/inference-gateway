@@ -157,6 +157,8 @@
 | WEBWRIGHT_API_KEY    | `""`                                                            | WebWright API Key                                                                                                                                                                                  |
 | MIRELO_API_URL       | `https://api.mirelo.ai/v3`                                      | Mirelo API URL                                                                                                                                                                                     |
 | MIRELO_API_KEY       | `""`                                                            | Mirelo API Key                                                                                                                                                                                     |
+| GREENPT_API_URL      | `https://api.greenpt.ai/v1`                                     | GreenPT API URL                                                                                                                                                                                    |
+| GREENPT_API_KEY      | `""`                                                            | GreenPT API Key                                                                                                                                                                                    |
 
 ### Routing
 

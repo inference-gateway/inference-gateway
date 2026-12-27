@@ -82,6 +82,16 @@ var Registry = map[types.Provider]*ProviderConfig{
 			Chat:   constants.GoogleChatEndpoint,
 		},
 	},
+	constants.GreenptID: {
+		ID:       constants.GreenptID,
+		Name:     constants.GreenptDisplayName,
+		URL:      constants.GreenptDefaultBaseURL,
+		AuthType: constants.AuthTypeBearer,
+		Endpoints: types.Endpoints{
+			Models: constants.GreenptModelsEndpoint,
+			Chat:   constants.GreenptChatEndpoint,
+		},
+	},
 	constants.GroqID: {
 		ID:       constants.GroqID,
 		Name:     constants.GroqDisplayName,
