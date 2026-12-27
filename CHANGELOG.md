@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.72.0](https://github.com/inference-gateway/inference-gateway/compare/v0.71.4...v0.72.0) (2026-12-27)
+
+### ✨ Features
+
+* sync generated types with schemas v1.19.0 ([#1030](https://github.com/inference-gateway/inference-gateway/issues/1030)) ([12fbb85](https://github.com/inference-gateway/inference-gateway/commit/12fbb8599098c61b9a8a8d4494c42c27e4d43b6e))
+
+### 📚 Documentation
+
+* add GreenPT example to rest-endpoints ([#1032](https://github.com/inference-gateway/inference-gateway/issues/1032)) ([d2c5f70](https://github.com/inference-gateway/inference-gateway/commit/d2c5f70b16d4a77bbe441a8b1f5af2cb8fc121be))
+* add GreenPT provider from schemas v1.19.0 ([#1031](https://github.com/inference-gateway/inference-gateway/issues/1031)) ([b8426b3](https://github.com/inference-gateway/inference-gateway/commit/b8426b3808d137820a82bb1cdc6a1b3245cbec18))
+
+### ✅ Miscellaneous
+
+* cover GreenPT model discovery and chat routing ([#1033](https://github.com/inference-gateway/inference-gateway/issues/1033)) ([c028d4b](https://github.com/inference-gateway/inference-gateway/commit/c028d4be7dda2757269a76de63da07bf570cd85c))
+
 ## [0.71.4](https://github.com/inference-gateway/inference-gateway/compare/v0.71.3...v0.71.4) (2026-12-26)
 
 ### 👷 CI
