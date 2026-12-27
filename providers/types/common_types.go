@@ -903,6 +903,7 @@ const (
 	Deepseek    Provider = "deepseek"
 	Elevenlabs  Provider = "elevenlabs"
 	Google      Provider = "google"
+	Greenpt     Provider = "greenpt"
 	Groq        Provider = "groq"
 	Llamacpp    Provider = "llamacpp"
 	Local       Provider = "local"
@@ -932,6 +933,8 @@ func (e Provider) Valid() bool {
 	case Elevenlabs:
 		return true
 	case Google:
+		return true
+	case Greenpt:
 		return true
 	case Groq:
 		return true
