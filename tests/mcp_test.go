@@ -541,6 +541,57 @@ func TestAgent_ExecuteTools_CountsCallAndHidesEvaluationError(t *testing.T) {
 	assert.Equal(t, want, toolResultContent(t, results[0]))
 }
 
+// TestAgent_ExecuteTools_SendsStructuredContentOnce asserts the model gets the
+// data of a tool result once when the server sends it both as text and as
+// structuredContent, and that nothing is left out when the two differ.
+func TestAgent_ExecuteTools_SendsStructuredContentOnce(t *testing.T) {
+	tests := []struct {
+		name   string
+		result string
+		want   string
+	}{
+		{
+			name:   "text block with the same JSON",
+			result: `{"content":[{"type":"text","text":"{ \"b\": [1, 2], \"a\": 1 }"}],"structuredContent":{"a":1,"b":[1,2]},"resultType":"complete"}`,
+			want:   `{"content":[{"type":"text","text":"{ \"b\": [1, 2], \"a\": 1 }"}],"resultType":"complete"}`,
+		},
+		{
+			name:   "same JSON after another text block",
+			result: `{"content":[{"type":"text","text":"1 row"},{"type":"text","text":"[1]"}],"structuredContent":[1],"isError":true,"resultType":"complete"}`,
+			want:   `{"content":[{"type":"text","text":"1 row"},{"type":"text","text":"[1]"}],"isError":true,"resultType":"complete"}`,
+		},
+		{
+			name:   "text block with other JSON",
+			result: `{"content":[{"type":"text","text":"{\"a\":1}"}],"structuredContent":{"a":1,"b":2},"resultType":"complete"}`,
+			want:   `{"content":[{"type":"text","text":"{\"a\":1}"}],"structuredContent":{"a":1,"b":2},"resultType":"complete"}`,
+		},
+		{
+			name:   "text block that is not JSON",
+			result: `{"content":[{"type":"text","text":"1 row"}],"structuredContent":{"a":1},"resultType":"complete"}`,
+			want:   `{"content":[{"type":"text","text":"1 row"}],"structuredContent":{"a":1},"resultType":"complete"}`,
+		},
+		{
+			name:   "no content",
+			result: `{"content":[],"structuredContent":{"a":1},"resultType":"complete"}`,
+			want:   `{"content":[],"structuredContent":{"a":1},"resultType":"complete"}`,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var result mcp.CallToolResult
+			require.NoError(t, json.Unmarshal([]byte(tt.result), &result))
+			client := mcpmocks.NewMockMCPClientInterface(gomock.NewController(t))
+			client.EXPECT().ResolveTool(agentToolName).Return("time", "time", nil)
+			client.EXPECT().ExecuteTool(gomock.Any(), gomock.Any(), "time").Return(&result, nil)
+
+			results, err := mcp.NewAgent(logger.NewNoopLogger(), client).ExecuteTools(context.Background(), []types.ChatCompletionMessageToolCall{toolCall("call_1", agentToolName, "{}")})
+			require.NoError(t, err)
+			require.Len(t, results, 1)
+			assert.JSONEq(t, tt.want, toolResultContent(t, results[0]))
+		})
+	}
+}
+
 func TestAgent_RunWithStream_preservesDoneMarkerInContent(t *testing.T) {
 	const model = "test-model"
 	const payload = `{"id":"test","choices":[{"index":0,"delta":{"content":"The stream ends with [DONE]."},"finish_reason":null}]}`

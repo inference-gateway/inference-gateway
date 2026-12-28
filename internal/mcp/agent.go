@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"reflect"
 	"strings"
 
 	otelapi "go.opentelemetry.io/otel"
@@ -435,7 +436,7 @@ func (a *Agent) dispatchTool(ctx context.Context, toolCallID, name, argsJSON str
 	if err != nil {
 		return a.toolMessage(toolCallID, fmt.Sprintf("Error: %v", err))
 	}
-	return a.toolMessage(toolCallID, toolResultJSON(result))
+	return a.toolMessage(toolCallID, toolResultJSON(withoutDuplicateContent(result)))
 }
 
 // ExecuteToolCall counts the call, then runs tool_args, the execute_tool span
@@ -487,8 +488,31 @@ func (a *Agent) ExecuteToolCall(ctx context.Context, name, argsJSON string, args
 	return result, nil
 }
 
-// toolResultJSON renders a tool result the way both the model and the
-// tool_output policy see it.
+// withoutDuplicateContent returns the result without structuredContent if a text
+// block holds the same JSON value, as the MCP specification asks servers to send
+// both. The tool_output policy and POST /mcp clients still get the full result.
+func withoutDuplicateContent(result *CallToolResult) *CallToolResult {
+	if result == nil || result.StructuredContent == nil {
+		return result
+	}
+	for _, block := range result.Content {
+		fields, _ := block.(map[string]any)
+		text, ok := fields["text"].(string)
+		if !ok {
+			continue
+		}
+		var value any
+		if json.Unmarshal([]byte(text), &value) == nil && reflect.DeepEqual(value, result.StructuredContent) {
+			trimmed := *result
+			trimmed.StructuredContent = nil
+			return &trimmed
+		}
+	}
+	return result
+}
+
+// toolResultJSON renders a tool result as JSON for the model and the
+// tool_output policy.
 func toolResultJSON(result *CallToolResult) string {
 	if result == nil {
 		return "null"
