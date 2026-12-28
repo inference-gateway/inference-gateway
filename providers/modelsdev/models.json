@@ -326,6 +326,31 @@
     },
     "release_date": "2026-09-22"
   },
+  "anthropic/claude-opus-5-6": {
+    "pricing": {
+      "cache_read_per_token": "0.0000002",
+      "cache_write_per_token": "0.000005",
+      "currency": "USD",
+      "input_per_token": "0.000004",
+      "output_per_token": "0.00002",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 1000000,
+      "output": 128000
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-12-21"
+  },
   "anthropic/claude-sonnet-4-6": {
     "pricing": {
       "cache_read_per_token": "0.0000003",
@@ -400,6 +425,31 @@
       ]
     },
     "release_date": "2026-09-28"
+  },
+  "anthropic/claude-sonnet-5-6": {
+    "pricing": {
+      "cache_read_per_token": "0.0000001",
+      "cache_write_per_token": "0.0000025",
+      "currency": "USD",
+      "input_per_token": "0.000002",
+      "output_per_token": "0.00001",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 1000000,
+      "output": 128000
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-12-21"
   },
   "cloudflare/@cf/aisingapore/gemma-sea-lion-v4-27b-it": {
     "pricing": {
@@ -795,6 +845,7 @@
         "text"
       ]
     },
+    "status": "deprecated",
     "release_date": "2026-10-17"
   },
   "cloudflare/@cf/deepseek-ai/deepseek-v4.1-flash-1214": {
@@ -2110,7 +2161,7 @@
       ]
     },
     "status": "beta",
-    "release_date": "2025-05-01"
+    "release_date": "2025-05-20"
   },
   "google/gemini-2.5-pro": {
     "pricing": {
@@ -2160,7 +2211,7 @@
       ]
     },
     "status": "beta",
-    "release_date": "2025-05-01"
+    "release_date": "2025-05-20"
   },
   "google/gemini-3-flash-preview": {
     "pricing": {
@@ -2399,9 +2450,9 @@
       "cache_read_per_token": "0.00000015",
       "currency": "USD",
       "input_per_token": "0.0000015",
-      "output_per_token": "0.000009",
+      "output_per_token": "0.0000075",
       "source": "community",
-      "updated_at": "2026-07-20T22:04:30Z"
+      "updated_at": "2026-12-28T15:27:27Z"
     },
     "context_window": {
       "context": 1048576,
@@ -2597,10 +2648,10 @@
   "google/gemini-3.8-flash-lite-tts": {
     "pricing": {
       "currency": "USD",
-      "input_per_token": "0.0000005",
+      "input_per_token": "0.000001",
       "output_per_token": "0",
       "source": "community",
-      "updated_at": "2026-11-30T18:11:14Z"
+      "updated_at": "2026-12-28T15:27:27Z"
     },
     "context_window": {
       "context": 8192,
@@ -2619,10 +2670,10 @@
   "google/gemini-3.8-flash-tts": {
     "pricing": {
       "currency": "USD",
-      "input_per_token": "0.0000005",
+      "input_per_token": "0.000001",
       "output_per_token": "0",
       "source": "community",
-      "updated_at": "2026-11-30T18:11:14Z"
+      "updated_at": "2026-12-28T15:27:27Z"
     },
     "context_window": {
       "context": 8192,
@@ -2699,6 +2750,10 @@
       "source": "community",
       "updated_at": "2026-12-07T18:17:52Z"
     },
+    "context_window": {
+      "context": 1048576,
+      "output": 65536
+    },
     "modalities": {
       "input": [
         "text",
@@ -2721,6 +2776,10 @@
       "output_per_token": "0.00002",
       "source": "community",
       "updated_at": "2026-12-07T18:17:52Z"
+    },
+    "context_window": {
+      "context": 1048576,
+      "output": 65536
     },
     "modalities": {
       "input": [
@@ -2867,14 +2926,6 @@
     "context_window": {
       "context": 2048,
       "output": 1
-    },
-    "modalities": {
-      "input": [
-        "text"
-      ],
-      "output": [
-        "text"
-      ]
     },
     "release_date": "2025-07-14"
   },
@@ -3172,12 +3223,12 @@
   },
   "google/gemini-robotics-er-2-preview": {
     "pricing": {
-      "cache_read_per_token": "0.0000001",
+      "cache_read_per_token": "0.0000002",
       "currency": "USD",
-      "input_per_token": "0.000001",
-      "output_per_token": "0.000005",
+      "input_per_token": "0.000002",
+      "output_per_token": "0.00001",
       "source": "community",
-      "updated_at": "2026-10-20T11:41:46Z"
+      "updated_at": "2026-12-28T15:27:27Z"
     },
     "context_window": {
       "context": 131072,
@@ -3199,10 +3250,10 @@
   "google/gemini-robotics-er-2-streaming-preview": {
     "pricing": {
       "currency": "USD",
-      "input_per_token": "0.000001",
-      "output_per_token": "0.000005",
+      "input_per_token": "0.000002",
+      "output_per_token": "0.00001",
       "source": "community",
-      "updated_at": "2026-10-20T11:41:46Z"
+      "updated_at": "2026-12-28T15:27:27Z"
     },
     "context_window": {
       "context": 131072,
@@ -3422,6 +3473,1100 @@
         "image"
       ]
     }
+  },
+  "greenpt/deepseek-v4-flash-0731": {
+    "pricing": {
+      "cache_read_per_token": "0.0000000456",
+      "currency": "USD",
+      "input_per_token": "0.0000001596",
+      "output_per_token": "0.000000399",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 1000000,
+      "output": 384000
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-07-31"
+  },
+  "greenpt/deepseek-v4.1-flash": {
+    "pricing": {
+      "cache_read_per_token": "0.0000000127776",
+      "currency": "USD",
+      "input_per_token": "0.000000255552",
+      "output_per_token": "0.00000127776",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 1000000,
+      "output": 384000
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-09-10"
+  },
+  "greenpt/deepseek-v4.1-flash-1017": {
+    "pricing": {
+      "cache_read_per_token": "0.000000044688",
+      "currency": "USD",
+      "input_per_token": "0.000000402192",
+      "output_per_token": "0.00000161994",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-10-17"
+  },
+  "greenpt/deepseek-v4.1-flash-1214": {
+    "pricing": {
+      "cache_read_per_token": "0.000000075131",
+      "currency": "USD",
+      "input_per_token": "0.000000364922",
+      "output_per_token": "0.000001438222",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-12-14"
+  },
+  "greenpt/deepseek-v4.1-flash-1214-honey": {
+    "pricing": {
+      "cache_read_per_token": "0.000000074928",
+      "currency": "USD",
+      "input_per_token": "0.000000363936",
+      "output_per_token": "0.000001434336",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-12-14"
+  },
+  "greenpt/devstral-2-123b-instruct-2512": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0.00000057",
+      "output_per_token": "0.000002736",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 200000,
+      "output": 16384
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "status": "deprecated",
+    "release_date": "2025-12-09"
+  },
+  "greenpt/gemma-3-27b-it": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0.000000342",
+      "output_per_token": "0.000000684",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 40000,
+      "output": 8192
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "status": "deprecated",
+    "release_date": "2025-03-12"
+  },
+  "greenpt/gemma4": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0.00000057",
+      "output_per_token": "0.00000171",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 262144,
+      "output": 32768
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-04-02"
+  },
+  "greenpt/glm-5.1": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0.000001756",
+      "output_per_token": "0.000005518",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 202752,
+      "output": 131072
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "status": "deprecated",
+    "release_date": "2026-04-07"
+  },
+  "greenpt/glm-5.2": {
+    "pricing": {
+      "cache_read_per_token": "0.0000004486",
+      "currency": "USD",
+      "input_per_token": "0.000001738325",
+      "output_per_token": "0.0000051589",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 1000000,
+      "output": 131072
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-06-16"
+  },
+  "greenpt/glm-5.2-caveman": {
+    "pricing": {
+      "cache_read_per_token": "0.0000004486",
+      "currency": "USD",
+      "input_per_token": "0.000001738325",
+      "output_per_token": "0.0000051589",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 1000000,
+      "output": 131072
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-06-16"
+  },
+  "greenpt/glm-5.2-caveman-lite": {
+    "pricing": {
+      "cache_read_per_token": "0.0000004486",
+      "currency": "USD",
+      "input_per_token": "0.000001738325",
+      "output_per_token": "0.0000051589",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 1000000,
+      "output": 131072
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-06-16"
+  },
+  "greenpt/glm-5.2-caveman-ultra": {
+    "pricing": {
+      "cache_read_per_token": "0.0000004486",
+      "currency": "USD",
+      "input_per_token": "0.000001738325",
+      "output_per_token": "0.0000051589",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 1000000,
+      "output": 131072
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-06-16"
+  },
+  "greenpt/glm-5.2-honey": {
+    "pricing": {
+      "cache_read_per_token": "0.0000004486",
+      "currency": "USD",
+      "input_per_token": "0.000001738325",
+      "output_per_token": "0.0000051589",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 1000000,
+      "output": 131072
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-06-16"
+  },
+  "greenpt/glm-5.2-honey-lite": {
+    "pricing": {
+      "cache_read_per_token": "0.0000004486",
+      "currency": "USD",
+      "input_per_token": "0.000001738325",
+      "output_per_token": "0.0000051589",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 1000000,
+      "output": 131072
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-06-16"
+  },
+  "greenpt/glm-5.2-honey-ultra": {
+    "pricing": {
+      "cache_read_per_token": "0.0000004486",
+      "currency": "USD",
+      "input_per_token": "0.000001738325",
+      "output_per_token": "0.0000051589",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 1000000,
+      "output": 131072
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-06-16"
+  },
+  "greenpt/glm-5.2-ponytail": {
+    "pricing": {
+      "cache_read_per_token": "0.0000004486",
+      "currency": "USD",
+      "input_per_token": "0.000001738325",
+      "output_per_token": "0.0000051589",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 1000000,
+      "output": 131072
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-06-16"
+  },
+  "greenpt/glm-5.2-ponytail-lite": {
+    "pricing": {
+      "cache_read_per_token": "0.0000004486",
+      "currency": "USD",
+      "input_per_token": "0.000001738325",
+      "output_per_token": "0.0000051589",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 1000000,
+      "output": 131072
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-06-16"
+  },
+  "greenpt/glm-5.2-ponytail-ultra": {
+    "pricing": {
+      "cache_read_per_token": "0.0000004486",
+      "currency": "USD",
+      "input_per_token": "0.000001738325",
+      "output_per_token": "0.0000051589",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 1000000,
+      "output": 131072
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-06-16"
+  },
+  "greenpt/glm-5.3": {
+    "pricing": {
+      "cache_read_per_token": "0.000000319385",
+      "currency": "USD",
+      "input_per_token": "0.00000127754",
+      "output_per_token": "0.00000511016",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 1000000,
+      "output": 131072
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-08-14"
+  },
+  "greenpt/glm-5.3-flash": {
+    "pricing": {
+      "cache_read_per_token": "0.0000000255508",
+      "currency": "USD",
+      "input_per_token": "0.000000127754",
+      "output_per_token": "0.000000511016",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 1000000,
+      "output": 131072
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-08-26"
+  },
+  "greenpt/glm-5.3-flash-honey": {
+    "pricing": {
+      "cache_read_per_token": "0.000000023549",
+      "currency": "USD",
+      "input_per_token": "0.000000117744",
+      "output_per_token": "0.000000470976",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 1000000,
+      "output": 131072
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-08-26"
+  },
+  "greenpt/glm-5.3-honey": {
+    "pricing": {
+      "cache_read_per_token": "0.00000029436",
+      "currency": "USD",
+      "input_per_token": "0.00000117744",
+      "output_per_token": "0.00000470976",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 1000000,
+      "output": 131072
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-08-14"
+  },
+  "greenpt/glm-5.4": {
+    "pricing": {
+      "cache_read_per_token": "0.0000002139",
+      "currency": "USD",
+      "input_per_token": "0.0000012834",
+      "output_per_token": "0.000004224525",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-11-23"
+  },
+  "greenpt/gpt-oss-120b": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0.000000228",
+      "output_per_token": "0.000000798",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2025-08-05"
+  },
+  "greenpt/green-l": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0.000000285",
+      "output_per_token": "0.000000912",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2025-06-20"
+  },
+  "greenpt/green-l-raw": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0.000000285",
+      "output_per_token": "0.000000912",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2025-06-20"
+  },
+  "greenpt/green-r": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0.000000399",
+      "output_per_token": "0.000001083",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2025-08-05"
+  },
+  "greenpt/green-r-raw": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0.000000399",
+      "output_per_token": "0.000001083",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2025-08-05"
+  },
+  "greenpt/green-s": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0",
+      "output_per_token": "0",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "modalities": {
+      "input": [
+        "audio"
+      ],
+      "output": [
+        "text"
+      ]
+    }
+  },
+  "greenpt/green-s-pro": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0",
+      "output_per_token": "0",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "modalities": {
+      "input": [
+        "audio"
+      ],
+      "output": [
+        "text"
+      ]
+    }
+  },
+  "greenpt/holo2-30b-a3b": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0.000000399",
+      "output_per_token": "0.000000969",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 22016,
+      "output": 16384
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "status": "deprecated"
+  },
+  "greenpt/kimi-k2.6": {
+    "pricing": {
+      "cache_read_per_token": "0.0000002508",
+      "currency": "USD",
+      "input_per_token": "0.0000007524",
+      "output_per_token": "0.000004275",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 262144,
+      "output": 262144
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-04-20"
+  },
+  "greenpt/kimi-k2.6-fast": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0.000001655",
+      "output_per_token": "0.000008778",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 262144,
+      "output": 262144
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "status": "deprecated",
+    "release_date": "2026-04-20"
+  },
+  "greenpt/kimi-k2.7-code": {
+    "pricing": {
+      "cache_read_per_token": "0.000000222057",
+      "currency": "USD",
+      "input_per_token": "0.000000863555",
+      "output_per_token": "0.000004317775",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 262144,
+      "output": 262144
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-06-12"
+  },
+  "greenpt/kimi-k3": {
+    "pricing": {
+      "cache_read_per_token": "0.0000009405",
+      "currency": "USD",
+      "input_per_token": "0.000003762",
+      "output_per_token": "0.00001881",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 1048576,
+      "output": 1048576
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-07-16"
+  },
+  "greenpt/kimi-k3.1-pro": {
+    "pricing": {
+      "cache_read_per_token": "0.000000256896",
+      "currency": "USD",
+      "input_per_token": "0.000002312064",
+      "output_per_token": "0.00001156032",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 1048576,
+      "output": 1048576
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-10-23"
+  },
+  "greenpt/kimi-k3.1-pro-honey": {
+    "pricing": {
+      "cache_read_per_token": "0.000000256896",
+      "currency": "USD",
+      "input_per_token": "0.000002312064",
+      "output_per_token": "0.00001156032",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 1048576,
+      "output": 1048576
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-10-23"
+  },
+  "greenpt/llama-3.3-70b-instruct": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0.000001254",
+      "output_per_token": "0.000001254",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 100000,
+      "output": 16384
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2024-12-06"
+  },
+  "greenpt/metis": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0.000000137",
+      "output_per_token": "0",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 32768
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-10-06"
+  },
+  "greenpt/minimax-m2.5": {
+    "pricing": {
+      "cache_read_per_token": "0.000000123365",
+      "currency": "USD",
+      "input_per_token": "0.00000049346",
+      "output_per_token": "0.0000024673",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 1048576,
+      "output": 524288
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "status": "deprecated",
+    "release_date": "2026-06-01"
+  },
+  "greenpt/minimax-m3": {
+    "pricing": {
+      "cache_read_per_token": "0.000000123365",
+      "currency": "USD",
+      "input_per_token": "0.00000049346",
+      "output_per_token": "0.0000024673",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 1048576,
+      "output": 524288
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-06-01"
+  },
+  "greenpt/mistral-medium-3.5-128b": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0.000002052",
+      "output_per_token": "0.00001026",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 180000,
+      "output": 16384
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-04-28"
+  },
+  "greenpt/mistral-small-3.2-24b-instruct-2506": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0.000000228",
+      "output_per_token": "0.000000456",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2025-06-20"
+  },
+  "greenpt/pixtral-12b-2409": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0.000000285",
+      "output_per_token": "0.000000285",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "status": "deprecated",
+    "release_date": "2024-09-11"
+  },
+  "greenpt/qwen3-235b-a22b-instruct-2507": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0.000001026",
+      "output_per_token": "0.000003078",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 262144,
+      "output": 16384
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2025-07-21"
+  },
+  "greenpt/qwen3-coder-30b-a3b-instruct": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0.000000285",
+      "output_per_token": "0.000001083",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 128000,
+      "output": 32768
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "status": "deprecated",
+    "release_date": "2025-07-31"
+  },
+  "greenpt/qwen3.5-397b-a17b": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0.000000798",
+      "output_per_token": "0.000004959",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-02-15"
+  },
+  "greenpt/qwen3.6-35b-a3b": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0.000000342",
+      "output_per_token": "0.000002052",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-04-17"
+  },
+  "greenpt/voxtral-small-24b-2507": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0.000000228",
+      "output_per_token": "0.000000513",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "audio"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "status": "deprecated",
+    "release_date": "2025-07-15"
   },
   "groq/allam-2-7b": {
     "pricing": {
@@ -4396,6 +5541,21 @@
     },
     "release_date": "2025-05-28"
   },
+  "mistral/codestral-embed-2505": {
+    "pricing": {
+      "cache_read_per_token": "0.000000015",
+      "currency": "USD",
+      "input_per_token": "0.00000015",
+      "output_per_token": "0",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 8192,
+      "output": 3072
+    },
+    "release_date": "2025-05-28"
+  },
   "mistral/codestral-latest": {
     "pricing": {
       "cache_read_per_token": "0.00000003",
@@ -4941,6 +6101,25 @@
     "status": "beta",
     "release_date": "2026-10-20"
   },
+  "mistral/voxtral-mini-transcribe-3-1": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0",
+      "output_per_token": "0",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "modalities": {
+      "input": [
+        "audio"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "status": "beta",
+    "release_date": "2026-12-21"
+  },
   "mistral/voxtral-mini-transcribe-realtime-2602": {
     "pricing": {
       "currency": "USD",
@@ -4979,6 +6158,25 @@
     "status": "beta",
     "release_date": "2026-10-20"
   },
+  "mistral/voxtral-mini-transcribe-realtime-3-1": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0",
+      "output_per_token": "0",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "modalities": {
+      "input": [
+        "audio"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "status": "beta",
+    "release_date": "2026-12-21"
+  },
   "mistral/voxtral-mini-tts-3-0": {
     "pricing": {
       "currency": "USD",
@@ -4997,6 +6195,25 @@
     },
     "status": "beta",
     "release_date": "2026-10-20"
+  },
+  "mistral/voxtral-mini-tts-3-1": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0.000013",
+      "output_per_token": "0",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "audio"
+      ]
+    },
+    "status": "beta",
+    "release_date": "2026-12-21"
   },
   "mistral/voxtral-mini-tts-latest": {
     "pricing": {
@@ -5083,6 +6300,25 @@
     },
     "status": "beta",
     "release_date": "2026-10-20"
+  },
+  "mistral/voxtral-small-transcribe-3-1": {
+    "pricing": {
+      "currency": "USD",
+      "input_per_token": "0",
+      "output_per_token": "0",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "modalities": {
+      "input": [
+        "audio"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "status": "beta",
+    "release_date": "2026-12-21"
   },
   "mistral/zai-glm-5-3": {
     "pricing": {
@@ -5309,6 +6545,32 @@
     },
     "release_date": "2026-10-23"
   },
+  "moonshot/kimi-k3.2-flash": {
+    "pricing": {
+      "cache_read_per_token": "0.000000006",
+      "cache_write_per_token": "0.0000003",
+      "currency": "USD",
+      "input_per_token": "0.0000003",
+      "output_per_token": "0.0000012",
+      "source": "community",
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 1048576,
+      "output": 1048576
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "video"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-12-22"
+  },
   "nvidia/01-ai/yi-large": {
     "modalities": {
       "input": [
@@ -5388,8 +6650,7 @@
     },
     "modalities": {
       "input": [
-        "text",
-        "image"
+        "text"
       ],
       "output": [
         "image"
@@ -7229,6 +8490,30 @@
       ]
     },
     "release_date": "2026-06-04"
+  },
+  "ollama_cloud/nemotron-3.5-super": {
+    "pricing": {
+      "cache_read_per_token": "0.000000025",
+      "currency": "USD",
+      "input_per_token": "0.00000019",
+      "output_per_token": "0.00000063",
+      "source": "community",
+      "subscription": true,
+      "updated_at": "2026-12-28T15:27:27Z"
+    },
+    "context_window": {
+      "context": 262144
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "release_date": "2026-10-15"
   },
   "openai/babbage-002": {
     "modalities": {
@@ -9342,7 +10627,7 @@
       "updated_at": "2026-10-19T11:57:10Z"
     },
     "context_window": {
-      "context": 64000,
+      "context": 65536,
       "output": 16384
     },
     "modalities": {
