@@ -116,10 +116,10 @@ func send(ctx context.Context, ch chan<- []byte, b []byte) bool {
 }
 
 // isAgentChunk reports whether a streamed chunk belongs to the agent loop rather than
-// the client: a tool-call delta, or the finish chunk of an iteration that called tools.
+// the client: a tool-call delta, or the finish or usage chunk of an iteration that called tools.
 func isAgentChunk(resp types.CreateChatCompletionStreamResponse, hasToolCalls bool) bool {
 	if len(resp.Choices) == 0 {
-		return false
+		return hasToolCalls
 	}
 	choice := resp.Choices[0]
 	return (choice.Delta.ToolCalls != nil && len(*choice.Delta.ToolCalls) > 0) || (hasToolCalls && choice.FinishReason != nil)
@@ -161,6 +161,7 @@ func (a *Agent) RunWithStream(ctx context.Context, provider core.IProvider, mode
 		streamComplete := false
 		hasToolCalls := false
 		var lastChunk types.CreateChatCompletionStreamResponse
+		var usageChunk []byte
 
 		for !streamComplete {
 			select {
@@ -176,7 +177,11 @@ func (a *Agent) RunWithStream(ctx context.Context, provider core.IProvider, mode
 					continue
 				}
 				chunkData = strings.TrimSpace(chunkData)
-				if chunkData == "" || chunkData == types.SSEDoneData {
+				if chunkData == types.SSEDoneData {
+					streamComplete = true
+					continue
+				}
+				if chunkData == "" {
 					continue
 				}
 
@@ -195,11 +200,14 @@ func (a *Agent) RunWithStream(ctx context.Context, provider core.IProvider, mode
 					a.logger.Debug("failed to unmarshal streaming chunk", parseErr, "chunk_data", chunkData, "iteration", iteration+1)
 					continue
 				}
-				lastChunk = resp
 
 				if len(resp.Choices) == 0 {
+					if hasToolCalls {
+						usageChunk = formattedData
+					}
 					continue
 				}
+				lastChunk = resp
 
 				choice := resp.Choices[0]
 
@@ -233,10 +241,8 @@ func (a *Agent) RunWithStream(ctx context.Context, provider core.IProvider, mode
 				switch *choice.FinishReason {
 				case types.ToolCalls:
 					a.logger.Debug("stream completing due to tool calls finish reason", "finish_reason", string(*choice.FinishReason), "iteration", iteration+1)
-					streamComplete = true
 				case types.Stop:
 					a.logger.Debug("stream completing due to stop finish reason", "finish_reason", string(*choice.FinishReason), "iteration", iteration+1)
-					streamComplete = true
 				}
 
 			case <-ctx.Done():
@@ -264,7 +270,11 @@ func (a *Agent) RunWithStream(ctx context.Context, provider core.IProvider, mode
 
 		if clientCalls := a.clientToolCalls(body.Tools, toolCalls); len(clientCalls) > 0 {
 			a.logger.Debug("returning client tool calls to the client", "count", len(clientCalls), "iteration", iteration+1)
-			for _, chunk := range toolCallChunks(lastChunk, clientCalls) {
+			chunks := toolCallChunks(lastChunk, clientCalls)
+			if usageChunk != nil {
+				chunks = append(chunks, usageChunk)
+			}
+			for _, chunk := range chunks {
 				if !send(ctx, middlewareStreamCh, chunk) {
 					return ctx.Err()
 				}
