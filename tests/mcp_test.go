@@ -613,6 +613,66 @@ func TestAgent_RunWithStream_preservesDoneMarkerInContent(t *testing.T) {
 	assert.Equal(t, types.SSEDoneEvent, string(<-downstream))
 }
 
+// TestAgent_RunWithStream_ForwardsUsage asserts the client gets the usage chunk
+// of the last round, which providers send after the finish chunk.
+func TestAgent_RunWithStream_ForwardsUsage(t *testing.T) {
+	const (
+		model      = "test-model"
+		clientTool = "bash"
+		answer     = `{"id":"1","choices":[{"index":0,"delta":{"content":"Hi"},"finish_reason":null}]}`
+		stop       = `{"id":"1","choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}`
+		callFormat = `{"id":"1","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"id":"call_1","type":"function","function":{"name":"%s","arguments":"{}"}}]},"finish_reason":null}]}`
+		callFinish = `{"id":"1","choices":[{"index":0,"delta":{},"finish_reason":"tool_calls"}]}`
+		toolUsage  = `{"id":"1","choices":[],"usage":{"prompt_tokens":10,"completion_tokens":3,"total_tokens":13}}`
+		lastUsage  = `{"id":"1","choices":[],"usage":{"prompt_tokens":20,"completion_tokens":5,"total_tokens":25}}`
+	)
+	tests := []struct {
+		name       string
+		rounds     [][]string
+		wantFinish string
+	}{
+		{name: "answer", rounds: [][]string{{answer, stop, lastUsage}}, wantFinish: `"finish_reason":"stop"`},
+		{name: "mcp tool call, then answer", rounds: [][]string{{fmt.Sprintf(callFormat, agentToolName), callFinish, toolUsage}, {answer, stop, lastUsage}}, wantFinish: `"finish_reason":"stop"`},
+		{name: "client tool call", rounds: [][]string{{fmt.Sprintf(callFormat, clientTool), callFinish, lastUsage}}, wantFinish: `"finish_reason":"tool_calls"`},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ctrl := gomock.NewController(t)
+			client := mcpmocks.NewMockMCPClientInterface(ctrl)
+			client.EXPECT().GetAllChatCompletionTools().Return(nil).AnyTimes()
+			client.EXPECT().ResolveTool(agentToolName).Return("time", "time", nil).AnyTimes()
+			client.EXPECT().ExecuteTool(gomock.Any(), gomock.Any(), "time").Return(&mcp.CallToolResult{}, nil).AnyTimes()
+
+			provider := providers.NewMockIProvider(ctrl)
+			var calls []any
+			for _, round := range tt.rounds {
+				upstream := make(chan []byte, len(round)+1)
+				for _, chunk := range append(round, types.SSEDoneData) {
+					upstream <- []byte(types.SSEDataPrefix + chunk)
+				}
+				close(upstream)
+				calls = append(calls, provider.EXPECT().StreamChatCompletions(gomock.Any(), gomock.Any()).Return(upstream, nil))
+			}
+			gomock.InOrder(calls...)
+
+			declared := []types.ChatCompletionTool{{Type: types.Function, Function: types.FunctionObject{Name: clientTool}}}
+			downstream := make(chan []byte, 10)
+			require.NoError(t, mcp.NewAgent(logger.NewNoopLogger(), client).RunWithStream(t.Context(), provider, model, downstream, &types.CreateChatCompletionRequest{Model: model, Tools: &declared}))
+			close(downstream)
+
+			var chunks []string
+			for chunk := range downstream {
+				chunks = append(chunks, string(chunk))
+			}
+			require.GreaterOrEqual(t, len(chunks), 3)
+			assert.Contains(t, chunks[len(chunks)-3], tt.wantFinish)
+			assert.Equal(t, types.SSEDataPrefix+lastUsage+"\n\n", chunks[len(chunks)-2])
+			assert.Equal(t, types.SSEDoneEvent, chunks[len(chunks)-1])
+			assert.NotContains(t, strings.Join(chunks, ""), toolUsage)
+		})
+	}
+}
+
 func TestAgent_RunWithStream(t *testing.T) {
 	tests := []struct {
 		name              string
