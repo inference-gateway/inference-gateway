@@ -159,6 +159,8 @@
 | MIRELO_API_KEY       | `""`                                                            | Mirelo API Key                                                                                                                                                                                     |
 | GREENPT_API_URL      | `https://api.greenpt.ai/v1`                                     | GreenPT API URL                                                                                                                                                                                    |
 | GREENPT_API_KEY      | `""`                                                            | GreenPT API Key                                                                                                                                                                                    |
+| MARTLLM_API_URL      | `https://api.martllm.com/v1`                                    | MartLLM API URL                                                                                                                                                                                    |
+| MARTLLM_API_KEY      | `""`                                                            | MartLLM API Key                                                                                                                                                                                    |
 
 ### Routing
 

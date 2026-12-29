@@ -28,6 +28,8 @@ func NewListModelsTransformer(provider types.Provider) constants.ListModelsTrans
 		return &ListModelsResponseGroq{}
 	case constants.LlamacppID:
 		return &ListModelsResponseLlamacpp{}
+	case constants.MartllmID:
+		return &ListModelsResponseMartllm{}
 	case constants.MinimaxID:
 		return &ListModelsResponseMinimax{}
 	case constants.MireloID:

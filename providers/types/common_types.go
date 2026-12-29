@@ -907,6 +907,7 @@ const (
 	Groq        Provider = "groq"
 	Llamacpp    Provider = "llamacpp"
 	Local       Provider = "local"
+	Martllm     Provider = "martllm"
 	Minimax     Provider = "minimax"
 	Mirelo      Provider = "mirelo"
 	Mistral     Provider = "mistral"
@@ -941,6 +942,8 @@ func (e Provider) Valid() bool {
 	case Llamacpp:
 		return true
 	case Local:
+		return true
+	case Martllm:
 		return true
 	case Minimax:
 		return true
