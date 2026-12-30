@@ -673,6 +673,45 @@ func TestAgent_RunWithStream_ForwardsUsage(t *testing.T) {
 	}
 }
 
+// TestAgent_RunWithStream_KeepsExtraContent asserts a streamed tool call goes back
+// to the model with its extra content, where Gemini puts its thought signature.
+func TestAgent_RunWithStream_KeepsExtraContent(t *testing.T) {
+	const (
+		model        = "test-model"
+		extraContent = `{"google":{"thought_signature":"signature-1"}}`
+		callFormat   = `{"id":"1","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"id":"call_1","type":"function","function":{"name":"%s","arguments":"{}"},"extra_content":%s}]},"finish_reason":"tool_calls"}]}`
+		answer       = `{"id":"1","choices":[{"index":0,"delta":{"content":"Hi"},"finish_reason":"stop"}]}`
+		wantFormat   = `[{"id":"call_1","type":"function","function":{"name":"%s","arguments":"{}"},"extra_content":%s}]`
+	)
+	rounds := []string{fmt.Sprintf(callFormat, agentToolName, extraContent), answer}
+	var requests []types.CreateChatCompletionRequest
+
+	ctrl := gomock.NewController(t)
+	client := mcpmocks.NewMockMCPClientInterface(ctrl)
+	client.EXPECT().ResolveTool(agentToolName).Return("time", "time", nil)
+	client.EXPECT().ExecuteTool(gomock.Any(), gomock.Any(), "time").Return(&mcp.CallToolResult{}, nil)
+	provider := providers.NewMockIProvider(ctrl)
+	provider.EXPECT().StreamChatCompletions(gomock.Any(), gomock.Any()).DoAndReturn(func(_ context.Context, req types.CreateChatCompletionRequest) (<-chan []byte, error) {
+		upstream := make(chan []byte, 2)
+		upstream <- []byte(types.SSEDataPrefix + rounds[len(requests)])
+		upstream <- []byte(types.SSEDataPrefix + types.SSEDoneData)
+		close(upstream)
+		requests = append(requests, req)
+		return upstream, nil
+	}).Times(len(rounds))
+
+	downstream := make(chan []byte, 10)
+	require.NoError(t, mcp.NewAgent(logger.NewNoopLogger(), client).RunWithStream(t.Context(), provider, model, downstream, &types.CreateChatCompletionRequest{Model: model}))
+	require.Len(t, requests, len(rounds))
+
+	messages := requests[1].Messages
+	require.Len(t, messages, 2)
+	require.NotNil(t, messages[0].ToolCalls)
+	sent, err := json.Marshal(*messages[0].ToolCalls)
+	require.NoError(t, err)
+	assert.JSONEq(t, fmt.Sprintf(wantFormat, agentToolName, extraContent), string(sent))
+}
+
 func TestAgent_RunWithStream(t *testing.T) {
 	tests := []struct {
 		name              string

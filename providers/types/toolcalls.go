@@ -44,6 +44,9 @@ func AccumulateStreamingToolCalls(body string) []ChatCompletionMessageToolCall {
 			if delta.Type != nil {
 				toolCall.Type = ChatCompletionToolType(*delta.Type)
 			}
+			if delta.ExtraContent != nil {
+				toolCall.ExtraContent = delta.ExtraContent
+			}
 			if delta.Function != nil {
 				if delta.Function.Name != "" {
 					toolCall.Function.Name = delta.Function.Name

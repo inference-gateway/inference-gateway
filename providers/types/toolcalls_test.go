@@ -10,6 +10,7 @@ import (
 )
 
 func TestAccumulateStreamingToolCalls(t *testing.T) {
+	signature := "signature-1"
 	tests := []struct {
 		name     string
 		body     string
@@ -52,6 +53,33 @@ data: [DONE]`,
 					Function: types.ChatCompletionMessageToolCallFunction{
 						Name:      "tool_two",
 						Arguments: `{"y":2}`,
+					},
+				},
+			},
+		},
+		{
+			name: "extra content is kept",
+			body: `data: {"choices":[{"delta":{"tool_calls":[{"index":0,"id":"call_1","type":"function","function":{"name":"tool_one","arguments":""},"extra_content":{"google":{"thought_signature":"signature-1"}}},{"index":1,"id":"call_2","type":"function","function":{"name":"tool_two","arguments":"{}"}}]}}]}
+data: {"choices":[{"delta":{"tool_calls":[{"index":0,"function":{"arguments":"{}"}}]}}]}
+data: [DONE]`,
+			expected: []types.ChatCompletionMessageToolCall{
+				{
+					ID:   "call_1",
+					Type: types.Function,
+					Function: types.ChatCompletionMessageToolCallFunction{
+						Name:      "tool_one",
+						Arguments: "{}",
+					},
+					ExtraContent: &types.ToolCallExtraContent{
+						Google: &types.ToolCallExtraContent_Google{ThoughtSignature: &signature},
+					},
+				},
+				{
+					ID:   "call_2",
+					Type: types.Function,
+					Function: types.ChatCompletionMessageToolCallFunction{
+						Name:      "tool_two",
+						Arguments: "{}",
 					},
 				},
 			},
