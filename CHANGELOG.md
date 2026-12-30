@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.72.1](https://github.com/inference-gateway/inference-gateway/compare/v0.72.0...v0.72.1) (2026-12-30)
+
+### 🐛 Bug Fixes
+
+* **mcp:** keep the extra content of streamed tool calls ([#1041](https://github.com/inference-gateway/inference-gateway/issues/1041)) ([0dadb19](https://github.com/inference-gateway/inference-gateway/commit/0dadb19201f41c4e5c09ef9cc5f1fd78fed7d83b))
+* **mcp:** return the usage of streamed chats ([#1040](https://github.com/inference-gateway/inference-gateway/issues/1040)) ([0aa74ee](https://github.com/inference-gateway/inference-gateway/commit/0aa74ee9ae1651ddfa04f4b2138d036ab403ea9a))
+* **mcp:** send structured tool results to the model once ([#1037](https://github.com/inference-gateway/inference-gateway/issues/1037)) ([0f338ea](https://github.com/inference-gateway/inference-gateway/commit/0f338eaad6d2042e07a3f4271a2a2d6cfa5e894d)), closes [#1036](https://github.com/inference-gateway/inference-gateway/issues/1036)
+
+### 🔧 Miscellaneous
+
+* **deps:** bump the github-actions group with 2 updates ([#1035](https://github.com/inference-gateway/inference-gateway/issues/1035)) ([960da8c](https://github.com/inference-gateway/inference-gateway/commit/960da8c0605cc99742a2241b2cc497813ab64104))
+* **modelsdev:** sync the models.dev metadata table ([#1038](https://github.com/inference-gateway/inference-gateway/issues/1038)) ([2c14086](https://github.com/inference-gateway/inference-gateway/commit/2c140869b63d324157c64d0e2752ed30807cecc3))
+
 ## [0.72.0](https://github.com/inference-gateway/inference-gateway/compare/v0.71.4...v0.72.0) (2026-12-27)
 
 ### ✨ Features
