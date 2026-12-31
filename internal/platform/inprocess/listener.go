@@ -3,6 +3,7 @@ package inprocess
 import (
 	"context"
 	"net"
+	"net/http"
 	"sync"
 )
 
@@ -49,7 +50,7 @@ func (l *Listener) Addr() net.Addr {
 func (l *Listener) DialContext(ctx context.Context, _, _ string) (net.Conn, error) {
 	server, client := net.Pipe()
 	select {
-	case l.conns <- server:
+	case l.conns <- conn{server}:
 		return client, nil
 	case <-ctx.Done():
 		closePipe(server, client)
@@ -63,6 +64,19 @@ func (l *Listener) DialContext(ctx context.Context, _, _ string) (net.Conn, erro
 func closePipe(server, client net.Conn) {
 	_ = server.Close()
 	_ = client.Close()
+}
+
+// conn is the server end of a pipe, naming the listener as its local address
+// so a handler can tell an in-process request from a network one.
+type conn struct{ net.Conn }
+
+func (conn) LocalAddr() net.Addr { return addr{} }
+
+// FromContext reports whether the request owning ctx arrived on a Listener.
+// A network client cannot reach one, so the answer cannot be spoofed.
+func FromContext(ctx context.Context) bool {
+	local, ok := ctx.Value(http.LocalAddrContextKey).(net.Addr)
+	return ok && local.Network() == network
 }
 
 type addr struct{}

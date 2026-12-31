@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"cmp"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -11,6 +13,7 @@ import (
 	config "github.com/inference-gateway/inference-gateway/config"
 	a2a "github.com/inference-gateway/inference-gateway/internal/a2a"
 	guardrails "github.com/inference-gateway/inference-gateway/internal/guardrails"
+	inprocess "github.com/inference-gateway/inference-gateway/internal/platform/inprocess"
 	logger "github.com/inference-gateway/inference-gateway/internal/platform/logger"
 	otel "github.com/inference-gateway/inference-gateway/internal/platform/otel"
 	types "github.com/inference-gateway/inference-gateway/providers/types"
@@ -80,6 +83,11 @@ func (m *GuardrailsMiddlewareImpl) Middleware() func(http.Handler) http.Handler 
 			}
 			r.Body = io.NopCloser(bytes.NewReader(bodyBytes))
 
+			if alreadyChecked(r, bodyBytes) {
+				next.ServeHTTP(w, r)
+				return
+			}
+
 			model := extractModel(bodyBytes, path)
 			claims, _ := r.Context().Value(types.ClaimsContextKey).(map[string]any)
 			input := &guardrails.Input{
@@ -114,11 +122,13 @@ func (m *GuardrailsMiddlewareImpl) Middleware() func(http.Handler) http.Handler 
 				return
 			}
 
+			forwarded := bodyBytes
 			if dec.Action == guardrails.ActionRedact {
-				redacted := guardrails.RedactSensitive(string(bodyBytes), m.detectors)
-				r.Body = http.MaxBytesReader(w, io.NopCloser(bytes.NewReader([]byte(redacted))), maxBodySize)
+				forwarded = []byte(guardrails.RedactSensitive(string(bodyBytes), m.detectors))
+				r.Body = http.MaxBytesReader(w, io.NopCloser(bytes.NewReader(forwarded)), maxBodySize)
 				m.logger.Debug("guardrails: request body redacted", "path", path)
 			}
+			r = r.WithContext(context.WithValue(r.Context(), types.GuardrailsCheckedContextKey, messagesDigest(forwarded)))
 
 			if m.telemetry != nil {
 				m.telemetry.RecordGuardrail(r.Context(), otel.SourceGateway, string(guardrails.PhasePreCall), dec.Action, path, model)
@@ -138,6 +148,33 @@ func (m *GuardrailsMiddlewareImpl) Middleware() func(http.Handler) http.Handler 
 			m.evaluateResponse(w, r, customWriter, path, model, claims, bodyBytes)
 		})
 	}
+}
+
+// alreadyChecked reports whether r is the gateway's own in-process call
+// carrying exactly the messages an outer request already passed pre_call
+// with. It always drops the marker header so it never reaches a provider.
+func alreadyChecked(r *http.Request, body []byte) bool {
+	checked := r.Header.Get(types.GuardrailsCheckedHeader)
+	r.Header.Del(types.GuardrailsCheckedHeader)
+	return checked != "" && inprocess.FromContext(r.Context()) && checked == messagesDigest(body)
+}
+
+// messagesDigest hashes the canonical JSON of the body's messages, so the
+// client's request and the gateway's re-encoded provider call compare equal.
+// It returns "" when the body has no messages.
+func messagesDigest(body []byte) string {
+	var req struct {
+		Messages any `json:"messages"`
+	}
+	if json.Unmarshal(body, &req) != nil || req.Messages == nil {
+		return ""
+	}
+	canonical, err := json.Marshal(req.Messages)
+	if err != nil {
+		return ""
+	}
+	sum := sha256.Sum256(canonical)
+	return hex.EncodeToString(sum[:])
 }
 
 // capture swaps a buffering writer in for next so the captured response can be
