@@ -124,6 +124,10 @@ func (p *ProviderImpl) newProviderRequest(ctx context.Context, method string, en
 		req.Header.Set("Authorization", "Bearer "+authToken)
 	}
 
+	if digest, ok := ctx.Value(types.GuardrailsCheckedContextKey).(string); ok && digest != "" {
+		req.Header.Set(types.GuardrailsCheckedHeader, digest)
+	}
+
 	otelapi.GetTextMapPropagator().Inject(ctx, propagation.HeaderCarrier(req.Header))
 
 	return req, nil
