@@ -114,6 +114,16 @@ var Registry = map[types.Provider]*ProviderConfig{
 			Speech:    ptr(constants.LlamacppSpeechEndpoint),
 		},
 	},
+	constants.MartllmID: {
+		ID:       constants.MartllmID,
+		Name:     constants.MartllmDisplayName,
+		URL:      constants.MartllmDefaultBaseURL,
+		AuthType: constants.AuthTypeBearer,
+		Endpoints: types.Endpoints{
+			Models: constants.MartllmModelsEndpoint,
+			Chat:   constants.MartllmChatEndpoint,
+		},
+	},
 	constants.MinimaxID: {
 		ID:       constants.MinimaxID,
 		Name:     constants.MinimaxDisplayName,

@@ -80,6 +80,16 @@ curl http://localhost:8080/v1/chat/completions -H 'Content-Type: application/jso
 }' | jq .
 ```
 
+[MartLLM](https://martllm.com/docs/quickstart) (`MARTLLM_API_KEY`) model ids already contain a slash. The gateway strips
+only the leading `martllm/`, so `martllm/deepseek/deepseek-v4-flash` goes upstream as `deepseek/deepseek-v4-flash`:
+
+```bash
+curl http://localhost:8080/v1/chat/completions -H 'Content-Type: application/json' -d '{
+  "model": "martllm/deepseek/deepseek-v4-flash",
+  "messages": [{"role": "user", "content": "Hi"}]
+}' | jq .
+```
+
 ### Tool calls
 
 The model answers with `tool_calls` - run the tool yourself and send its result back as a `tool` message:
