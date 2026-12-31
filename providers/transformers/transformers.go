@@ -38,6 +38,8 @@ func NewListModelsTransformer(provider types.Provider) constants.ListModelsTrans
 		return &ListModelsResponseMistral{}
 	case constants.MoonshotID:
 		return &ListModelsResponseMoonshot{}
+	case constants.NexrouteID:
+		return &ListModelsResponseNexroute{}
 	case constants.NvidiaID:
 		return &ListModelsResponseNvidia{}
 	case constants.OllamaID:

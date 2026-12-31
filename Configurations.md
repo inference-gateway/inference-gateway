@@ -161,6 +161,8 @@
 | GREENPT_API_KEY      | `""`                                                            | GreenPT API Key                                                                                                                                                                                    |
 | MARTLLM_API_URL      | `https://api.martllm.com/v1`                                    | MartLLM API URL                                                                                                                                                                                    |
 | MARTLLM_API_KEY      | `""`                                                            | MartLLM API Key                                                                                                                                                                                    |
+| NEXROUTE_API_URL     | `https://nexroute.run/v1`                                       | NexRoute API URL                                                                                                                                                                                   |
+| NEXROUTE_API_KEY     | `""`                                                            | NexRoute API Key                                                                                                                                                                                   |
 
 ### Routing
 

@@ -169,6 +169,16 @@ var Registry = map[types.Provider]*ProviderConfig{
 			Chat:   constants.MoonshotChatEndpoint,
 		},
 	},
+	constants.NexrouteID: {
+		ID:       constants.NexrouteID,
+		Name:     constants.NexrouteDisplayName,
+		URL:      constants.NexrouteDefaultBaseURL,
+		AuthType: constants.AuthTypeBearer,
+		Endpoints: types.Endpoints{
+			Models: constants.NexrouteModelsEndpoint,
+			Chat:   constants.NexrouteChatEndpoint,
+		},
+	},
 	constants.NvidiaID: {
 		ID:       constants.NvidiaID,
 		Name:     constants.NvidiaDisplayName,
