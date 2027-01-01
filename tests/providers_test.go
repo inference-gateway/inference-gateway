@@ -17,6 +17,7 @@ import (
 
 	logger "github.com/inference-gateway/inference-gateway/internal/platform/logger"
 	constants "github.com/inference-gateway/inference-gateway/providers/constants"
+	core "github.com/inference-gateway/inference-gateway/providers/core"
 	registry "github.com/inference-gateway/inference-gateway/providers/registry"
 	transformers "github.com/inference-gateway/inference-gateway/providers/transformers"
 	types "github.com/inference-gateway/inference-gateway/providers/types"
@@ -368,6 +369,115 @@ func TestProviderChatCompletionsForwardsNewParameters(t *testing.T) {
 	rf, err := roundTrip.ResponseFormat.AsResponseFormatJSONObject()
 	require.NoError(t, err)
 	assert.Equal(t, types.JSONObject, rf.Type)
+}
+
+const (
+	reasoningEffortField = "reasoning_effort"
+	thinkingField        = "thinking"
+	reasoningTestModel   = "reasoning-model"
+)
+
+// TestProviderChatCompletionsReasoningOff guards the reasoning dialect: providers
+// that read reasoning_effort get none as is, providers with a thinking object get
+// it rewritten, and every other effort level is forwarded untouched.
+func TestProviderChatCompletionsReasoningOff(t *testing.T) {
+	thinkingDisabled := map[string]any{"type": "disabled"}
+
+	tests := []struct {
+		name         string
+		provider     types.Provider
+		effort       types.CreateChatCompletionRequestReasoningEffort
+		wantThinking bool
+	}{
+		{"anthropic switches thinking off", constants.AnthropicID, types.CreateChatCompletionRequestReasoningEffortNone, true},
+		{"moonshot switches thinking off", constants.MoonshotID, types.CreateChatCompletionRequestReasoningEffortNone, true},
+		{"minimax switches thinking off", constants.MinimaxID, types.CreateChatCompletionRequestReasoningEffortNone, true},
+		{"llamacpp reads none itself", constants.LlamacppID, types.CreateChatCompletionRequestReasoningEffortNone, false},
+		{"openai reads none itself", constants.OpenaiID, types.CreateChatCompletionRequestReasoningEffortNone, false},
+		{"ollama reads none itself", constants.OllamaID, types.CreateChatCompletionRequestReasoningEffortNone, false},
+		{"anthropic keeps other levels", constants.AnthropicID, types.CreateChatCompletionRequestReasoningEffortHigh, false},
+	}
+
+	calls := map[string]func(t *testing.T, provider core.IProvider, req types.CreateChatCompletionRequest){
+		"complete": func(t *testing.T, provider core.IProvider, req types.CreateChatCompletionRequest) {
+			_, err := provider.ChatCompletions(context.Background(), req)
+			require.NoError(t, err)
+		},
+		"stream": func(t *testing.T, provider core.IProvider, req types.CreateChatCompletionRequest) {
+			stream, err := provider.StreamChatCompletions(context.Background(), req)
+			require.NoError(t, err)
+			for range stream {
+				continue
+			}
+		},
+	}
+
+	for _, tt := range tests {
+		for mode, call := range calls {
+			t.Run(tt.name+"/"+mode, func(t *testing.T) {
+				var upstreamBody []byte
+				provider := chatProviderCapturingBody(t, tt.provider, &upstreamBody)
+
+				call(t, provider, types.CreateChatCompletionRequest{
+					Model:           reasoningTestModel,
+					Messages:        []types.Message{typestest.NewTextMessage(t, types.User, "Hello")},
+					ReasoningEffort: ptr(tt.effort),
+				})
+
+				var forwarded map[string]any
+				require.NoError(t, json.Unmarshal(upstreamBody, &forwarded))
+				assert.Equal(t, reasoningTestModel, forwarded["model"])
+				assert.Len(t, forwarded["messages"], 1)
+
+				if tt.wantThinking {
+					assert.Equal(t, thinkingDisabled, forwarded[thinkingField])
+					assert.NotContains(t, forwarded, reasoningEffortField)
+					return
+				}
+				assert.Equal(t, string(tt.effort), forwarded[reasoningEffortField])
+				assert.NotContains(t, forwarded, thinkingField)
+			})
+		}
+	}
+}
+
+// chatProviderCapturingBody builds the provider with a client that stores the
+// upstream chat body in captured and answers an empty completion.
+func chatProviderCapturingBody(t *testing.T, id types.Provider, captured *[]byte) core.IProvider {
+	t.Helper()
+
+	ctrl := gomock.NewController(t)
+	mockClient := providers.NewMockClient(ctrl)
+	mockClient.EXPECT().
+		Do(gomock.Any()).
+		DoAndReturn(func(req *http.Request) (*http.Response, error) {
+			body, err := io.ReadAll(req.Body)
+			require.NoError(t, err)
+			*captured = body
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Header:     http.Header{"Content-Type": []string{"application/json"}},
+				Body:       io.NopCloser(strings.NewReader(`{"id":"id","object":"chat.completion","created":1,"model":"m","choices":[]}` + "\n")),
+			}, nil
+		})
+
+	log, err := logger.NewLogger("test")
+	require.NoError(t, err)
+
+	providerRegistry := registry.NewProviderRegistry(map[types.Provider]*registry.ProviderConfig{
+		id: {
+			ID:        id,
+			Name:      string(id),
+			URL:       "http://upstream.test",
+			Token:     "test-token",
+			AuthType:  constants.AuthTypeBearer,
+			Endpoints: types.Endpoints{Chat: constants.OpenaiChatEndpoint},
+		},
+	}, log)
+
+	provider, err := providerRegistry.BuildProvider(id, mockClient)
+	require.NoError(t, err)
+	return provider
 }
 
 // TestProviderListModels tests listing models functionality

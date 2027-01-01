@@ -89,8 +89,11 @@ func (e ContextWindowSource) Valid() bool {
 const (
 	CreateChatCompletionRequestReasoningEffortHigh    CreateChatCompletionRequestReasoningEffort = "high"
 	CreateChatCompletionRequestReasoningEffortLow     CreateChatCompletionRequestReasoningEffort = "low"
+	CreateChatCompletionRequestReasoningEffortMax     CreateChatCompletionRequestReasoningEffort = "max"
 	CreateChatCompletionRequestReasoningEffortMedium  CreateChatCompletionRequestReasoningEffort = "medium"
 	CreateChatCompletionRequestReasoningEffortMinimal CreateChatCompletionRequestReasoningEffort = "minimal"
+	CreateChatCompletionRequestReasoningEffortNone    CreateChatCompletionRequestReasoningEffort = "none"
+	CreateChatCompletionRequestReasoningEffortXhigh   CreateChatCompletionRequestReasoningEffort = "xhigh"
 )
 
 // Valid indicates whether the value is a known member of the CreateChatCompletionRequestReasoningEffort enum.
@@ -100,9 +103,15 @@ func (e CreateChatCompletionRequestReasoningEffort) Valid() bool {
 		return true
 	case CreateChatCompletionRequestReasoningEffortLow:
 		return true
+	case CreateChatCompletionRequestReasoningEffortMax:
+		return true
 	case CreateChatCompletionRequestReasoningEffortMedium:
 		return true
 	case CreateChatCompletionRequestReasoningEffortMinimal:
+		return true
+	case CreateChatCompletionRequestReasoningEffortNone:
+		return true
+	case CreateChatCompletionRequestReasoningEffortXhigh:
 		return true
 	default:
 		return false
@@ -1211,8 +1220,11 @@ func (e ResponseOutputTextType) Valid() bool {
 const (
 	ResponseReasoningEffortHigh    ResponseReasoningEffort = "high"
 	ResponseReasoningEffortLow     ResponseReasoningEffort = "low"
+	ResponseReasoningEffortMax     ResponseReasoningEffort = "max"
 	ResponseReasoningEffortMedium  ResponseReasoningEffort = "medium"
 	ResponseReasoningEffortMinimal ResponseReasoningEffort = "minimal"
+	ResponseReasoningEffortNone    ResponseReasoningEffort = "none"
+	ResponseReasoningEffortXhigh   ResponseReasoningEffort = "xhigh"
 )
 
 // Valid indicates whether the value is a known member of the ResponseReasoningEffort enum.
@@ -1222,9 +1234,15 @@ func (e ResponseReasoningEffort) Valid() bool {
 		return true
 	case ResponseReasoningEffortLow:
 		return true
+	case ResponseReasoningEffortMax:
+		return true
 	case ResponseReasoningEffortMedium:
 		return true
 	case ResponseReasoningEffortMinimal:
+		return true
+	case ResponseReasoningEffortNone:
+		return true
+	case ResponseReasoningEffortXhigh:
 		return true
 	default:
 		return false
@@ -1857,7 +1875,7 @@ type CreateChatCompletionRequest struct {
 	// PresencePenalty Number between -2.0 and 2.0. Positive values penalize new tokens based on whether they appear in the text so far, increasing the model's likelihood to talk about new topics.
 	PresencePenalty *float32 `json:"presence_penalty,omitempty"`
 
-	// ReasoningEffort Constrains effort on reasoning for reasoning models. Currently supported values are `minimal`, `low`, `medium`, and `high`. Reducing reasoning effort can result in faster responses and fewer tokens used on reasoning in a response.
+	// ReasoningEffort Constrains effort on reasoning for reasoning models. `none` switches reasoning off on models that allow it, and the other values run from `minimal` to `max`. Each model supports a subset of them, and the model's provider rejects a value it does not have. Reducing reasoning effort can result in faster responses and fewer tokens used on reasoning in a response.
 	ReasoningEffort *CreateChatCompletionRequestReasoningEffort `json:"reasoning_effort,omitempty"`
 
 	// ReasoningFormat The format of the reasoning content. Can be `raw` or `parsed`.
@@ -1899,7 +1917,7 @@ type CreateChatCompletionRequest struct {
 	User *string `json:"user,omitempty"`
 }
 
-// CreateChatCompletionRequestReasoningEffort Constrains effort on reasoning for reasoning models. Currently supported values are `minimal`, `low`, `medium`, and `high`. Reducing reasoning effort can result in faster responses and fewer tokens used on reasoning in a response.
+// CreateChatCompletionRequestReasoningEffort Constrains effort on reasoning for reasoning models. `none` switches reasoning off on models that allow it, and the other values run from `minimal` to `max`. Each model supports a subset of them, and the model's provider rejects a value it does not have. Reducing reasoning effort can result in faster responses and fewer tokens used on reasoning in a response.
 type CreateChatCompletionRequestReasoningEffort string
 
 // CreateChatCompletionRequest_ResponseFormat An object specifying the format that the model must output. Setting to `{ "type": "json_schema", "json_schema": {...} }` enables Structured Outputs which guarantees the model will match your supplied JSON schema. Setting to `{ "type": "json_object" }` enables the older JSON mode, which ensures the message the model generates is valid JSON.
@@ -3581,14 +3599,14 @@ type ResponseOutputTextType string
 
 // ResponseReasoning Configuration options for reasoning models.
 type ResponseReasoning struct {
-	// Effort Constrains the effort on reasoning for reasoning models. Reducing effort can result in faster responses and fewer reasoning tokens.
+	// Effort Constrains the effort on reasoning for reasoning models. `none` switches reasoning off on models that allow it. Each model supports a subset of the values, and the model's provider rejects a value it does not have. Reducing effort can result in faster responses and fewer reasoning tokens.
 	Effort *ResponseReasoningEffort `json:"effort,omitempty"`
 
 	// Summary A summary of the reasoning performed by the model, useful for debugging and understanding the model's reasoning process.
 	Summary *ResponseReasoningSummary `json:"summary,omitempty"`
 }
 
-// ResponseReasoningEffort Constrains the effort on reasoning for reasoning models. Reducing effort can result in faster responses and fewer reasoning tokens.
+// ResponseReasoningEffort Constrains the effort on reasoning for reasoning models. `none` switches reasoning off on models that allow it. Each model supports a subset of the values, and the model's provider rejects a value it does not have. Reducing effort can result in faster responses and fewer reasoning tokens.
 type ResponseReasoningEffort string
 
 // ResponseReasoningSummary A summary of the reasoning performed by the model, useful for debugging and understanding the model's reasoning process.
