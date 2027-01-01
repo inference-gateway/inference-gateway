@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.73.0](https://github.com/inference-gateway/inference-gateway/compare/v0.72.1...v0.73.0) (2027-01-01)
+
+### ✨ Features
+
+* **chat:** switch reasoning off with reasoning_effort none ([#1051](https://github.com/inference-gateway/inference-gateway/issues/1051)) ([5284636](https://github.com/inference-gateway/inference-gateway/commit/52846369e7602541cd84ec6aedac7bdfc7c783a4)), closes [#1042](https://github.com/inference-gateway/inference-gateway/issues/1042), references [inference-gateway/schemas#402](https://github.com/inference-gateway/schemas/issues/402)
+* **provider:** add MartLLM provider from schemas v1.20.0 ([#1039](https://github.com/inference-gateway/inference-gateway/issues/1039)) ([3718812](https://github.com/inference-gateway/inference-gateway/commit/371881219cf2c58a81d136606532622c6e616f9d))
+* **provider:** add Nexroute with schemas v1.21.0 ([#1046](https://github.com/inference-gateway/inference-gateway/issues/1046)) ([0529439](https://github.com/inference-gateway/inference-gateway/commit/0529439a9b055536446ba537faf37aef4f7606a3))
+
+### 🐛 Bug Fixes
+
+* **guardrails:** check a chat prompt once, not again on /proxy ([#1044](https://github.com/inference-gateway/inference-gateway/issues/1044)) ([0ad869c](https://github.com/inference-gateway/inference-gateway/commit/0ad869c55275fe8e8ac80f36ea8663c12a49c5c1)), closes [#1043](https://github.com/inference-gateway/inference-gateway/issues/1043)
+
+### 🔧 Miscellaneous
+
+* **deps:** bump golang.org/x/text ([#1047](https://github.com/inference-gateway/inference-gateway/issues/1047)) ([d922dc1](https://github.com/inference-gateway/inference-gateway/commit/d922dc19039ad297ef22fb230d8c75b6cc7ebdfb))
+* **deps:** bump golang.org/x/text ([#1048](https://github.com/inference-gateway/inference-gateway/issues/1048)) ([5952c7b](https://github.com/inference-gateway/inference-gateway/commit/5952c7beb55e69a8eb80898cd5943eb310d894a8))
+* **deps:** bump golang.org/x/text ([#1049](https://github.com/inference-gateway/inference-gateway/issues/1049)) ([ce1b840](https://github.com/inference-gateway/inference-gateway/commit/ce1b8408992a344bce707cb65b7ac59b22eaa798))
+
 ## [0.72.1](https://github.com/inference-gateway/inference-gateway/compare/v0.72.0...v0.72.1) (2026-12-30)
 
 ### 🐛 Bug Fixes
