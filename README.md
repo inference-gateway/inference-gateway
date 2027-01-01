@@ -205,6 +205,14 @@ With `ROUTING_ENABLED=true` and a `ROUTING_CONFIG_PATH` pool file,
 round-robin deployment pools - only when `?provider=` is absent - and reports
 the pick in the `X-Selected-Provider` and `X-Selected-Model` response headers.
 
+`"reasoning_effort": "none"` on `/v1/chat/completions` is the one switch for
+turning a model's reasoning off. Providers that read the field receive it as
+is, and for Anthropic, Moonshot and MiniMax the gateway sends their own
+`"thinking": {"type": "disabled"}` instead. Whether a model can stop reasoning
+is up to its provider, which answers its own error when it cannot. Fields
+outside the request schema, such as llama.cpp's `chat_template_kwargs`, are
+not forwarded - send engine-specific fields through `/proxy/:provider/*path`.
+
 `GET /v1/videos/:id` and `GET /v1/videos/:id/content` are the exception: they
 route by the `provider:` prefix of the video id (`elevenlabs:gen_abc123`)
 rather than by a model, with `?provider=` still taking precedence.

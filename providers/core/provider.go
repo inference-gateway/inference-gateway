@@ -216,7 +216,7 @@ func (p *ProviderImpl) ListModels(ctx context.Context) (types.ListModelsResponse
 func (p *ProviderImpl) ChatCompletions(ctx context.Context, clientReq types.CreateChatCompletionRequest) (types.CreateChatCompletionResponse, error) {
 	url := p.buildProviderURL(p.EndpointChat())
 
-	reqBody, err := json.Marshal(clientReq)
+	reqBody, err := json.Marshal(p.inProviderDialect(clientReq))
 	if err != nil {
 		p.Logger.Error("Failed to marshal request", err, "provider", p.GetName())
 		return types.CreateChatCompletionResponse{}, err
@@ -256,7 +256,7 @@ func (p *ProviderImpl) StreamChatCompletions(ctx context.Context, clientReq type
 
 	p.Logger.Debug("streaming chat completions", "provider", p.GetName(), "url", url, "request", streamReq)
 
-	reqBody, err := json.Marshal(streamReq)
+	reqBody, err := json.Marshal(p.inProviderDialect(streamReq))
 	if err != nil {
 		p.Logger.Error("failed to marshal request", err, "provider", p.GetName())
 		return nil, err
