@@ -90,6 +90,15 @@ curl http://localhost:8080/v1/chat/completions -H 'Content-Type: application/jso
 }' | jq .
 ```
 
+[NexRoute](https://nexroute.run/docs) (`NEXROUTE_API_KEY`) model ids carry no slash, e.g. `gpt-oss-120b`:
+
+```bash
+curl http://localhost:8080/v1/chat/completions -H 'Content-Type: application/json' -d '{
+  "model": "nexroute/gpt-oss-120b",
+  "messages": [{"role": "user", "content": "Hi"}]
+}' | jq .
+```
+
 ### Tool calls
 
 The model answers with `tool_calls` - run the tool yourself and send its result back as a `tool` message:

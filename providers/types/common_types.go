@@ -912,6 +912,7 @@ const (
 	Mirelo      Provider = "mirelo"
 	Mistral     Provider = "mistral"
 	Moonshot    Provider = "moonshot"
+	Nexroute    Provider = "nexroute"
 	Nvidia      Provider = "nvidia"
 	Ollama      Provider = "ollama"
 	OllamaCloud Provider = "ollama_cloud"
@@ -952,6 +953,8 @@ func (e Provider) Valid() bool {
 	case Mistral:
 		return true
 	case Moonshot:
+		return true
+	case Nexroute:
 		return true
 	case Nvidia:
 		return true
