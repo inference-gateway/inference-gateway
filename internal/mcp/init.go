@@ -4,8 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"net"
 	"net/http"
+	"slices"
 	"time"
 
 	config "github.com/inference-gateway/inference-gateway/config"
@@ -221,10 +223,12 @@ func (mc *MCPClient) initializeServer(ctx context.Context, server ServerSpec) er
 	return fmt.Errorf("failed to initialize server after %d attempts: %w", maxRetries+1, lastErr)
 }
 
-// rebuildChatCompletionToolsLocked re-aggregates the pre-converted chat completion tools - mc.mu must be held
+// rebuildChatCompletionToolsLocked re-aggregates the pre-converted chat completion tools - mc.mu must be held.
+// Servers are walked in alias order so every process sends the same tool block and hits the prompt cache.
 func (mc *MCPClient) rebuildChatCompletionToolsLocked() {
 	all := make([]types.ChatCompletionTool, 0)
-	for alias, serverTools := range mc.serverTools {
+	for _, alias := range slices.Sorted(maps.Keys(mc.serverTools)) {
+		serverTools := mc.serverTools[alias]
 		if len(serverTools) == 0 {
 			mc.Logger.Debug("no tools to convert for server", "server", alias)
 			continue
