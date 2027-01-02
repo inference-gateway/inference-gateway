@@ -1,6 +1,8 @@
 package mcp
 
 import (
+	"maps"
+	"slices"
 	"strings"
 
 	types "github.com/inference-gateway/inference-gateway/providers/types"
@@ -121,8 +123,8 @@ func (mc *MCPClient) GetToolsCatalog(query string, names []string) []ToolCatalog
 	q := strings.ToLower(strings.TrimSpace(query))
 
 	entries := make([]ToolCatalogEntry, 0)
-	for alias, serverTools := range mc.serverTools {
-		for _, tool := range mc.filterTools(alias, serverTools) {
+	for _, alias := range slices.Sorted(maps.Keys(mc.serverTools)) {
+		for _, tool := range mc.filterTools(alias, mc.serverTools[alias]) {
 			desc := ""
 			if tool.Description != nil {
 				desc = *tool.Description
