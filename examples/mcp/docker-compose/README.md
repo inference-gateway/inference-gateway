@@ -451,6 +451,6 @@ MCP_EXCLUDE_TOOLS=delete_file,write_file
 
 ## Learn More
 
-- [Model Context Protocol Documentation](https://modelcontextprotocol.github.io/)
+- [Model Context Protocol Documentation](https://modelcontextprotocol.io/)
 - [Inference Gateway Documentation](https://github.com/inference-gateway/inference-gateway)
-- [MCP Server Implementation](https://github.com/modelcontextprotocol/server)
+- [MCP Server Implementation](https://github.com/modelcontextprotocol/servers)
